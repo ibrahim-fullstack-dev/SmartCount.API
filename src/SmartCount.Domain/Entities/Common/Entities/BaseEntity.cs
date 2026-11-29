@@ -1,5 +1,4 @@
-﻿
-namespace SmartCount.Domain.Entities.Common;
+﻿namespace SmartCount.Domain.Common.Entities;
 
 public abstract class BaseEntity
 {
