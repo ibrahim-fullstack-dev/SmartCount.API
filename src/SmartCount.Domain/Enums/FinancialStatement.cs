@@ -2,7 +2,7 @@
 
 public enum FinancialStatement
 {
-    Balance_Sheet = 1,
-    Income_Statement =2
+    BalanceSheet = 1,
+    IncomeStatement =2
 
 }

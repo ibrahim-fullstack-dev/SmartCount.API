@@ -1,5 +1,4 @@
-﻿
-using SmartCount.Domain.Entities.Common;
+﻿using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.Accounting;
 
@@ -32,5 +31,4 @@ public class Journal : AuditableEntity
         Name = name.Trim();
     }
 
-   
 }

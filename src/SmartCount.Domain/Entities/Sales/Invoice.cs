@@ -1,5 +1,4 @@
-﻿
-using SmartCount.Domain.Entities.Common;
+﻿using SmartCount.Domain.Common.Entities;
 using SmartCount.Domain.Enums;
 
 namespace SmartCount.Domain.Entities.Sales;

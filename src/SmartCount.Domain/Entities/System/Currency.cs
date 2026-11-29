@@ -1,4 +1,6 @@
 ﻿
+using SmartCount.Domain.Common;
+
 namespace SmartCount.Domain.Entities.System;
 
 public class Currency
@@ -59,17 +61,13 @@ public class Currency
 
     public void Deactivate() => IsActive = false;
 
-    private static string ValidateRequiredText(string? value,string propertyName,int maxLength)
+    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
     {
-        if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException($"{propertyName} is required.", propertyName);
+        Guard.AgainstNullOrWhiteSpace(value, propertyName);
 
         value = value.Trim();
 
-        if (value.Length > maxLength)
-            throw new ArgumentException(
-                $"{propertyName} cannot exceed {maxLength} characters.",
-                propertyName);
+        Guard.AgainstMaxLength(value,maxLength, propertyName);
 
         return value;
     }
@@ -86,8 +84,7 @@ public class Currency
 
     private static string? ValidateSymbol(string? symbol)
     {
-        if (string.IsNullOrWhiteSpace(symbol))
-            return null;
+        Guard.AgainstNullOrWhiteSpace(symbol, nameof(symbol));
 
         symbol = symbol.Trim();
 

@@ -1,4 +1,4 @@
-﻿using SmartCount.Domain.Entities.Common;
+﻿using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.Organization;
 
