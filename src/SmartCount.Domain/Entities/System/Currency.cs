@@ -37,17 +37,23 @@ public class Currency
         return new Currency(code, nameAr, nameEn, symbol, decimalPlaces);
     }
 
-    public void UpdateDetails(string code,string nameAr,string nameEn,string? symbol)
+    public void UpdateDetails(string nameAr,string nameEn,string? symbol)
     {
-        code = ValidateCode(code);
         nameAr = ValidateRequiredText(nameAr, nameof(NameAr), 120);
         nameEn = ValidateRequiredText(nameEn, nameof(NameEn), 120);
         symbol = ValidateSymbol(symbol);
 
-        Code = code;
         NameAr = nameAr;
         NameEn = nameEn;
         Symbol = symbol;
+    }
+
+    public void ChangeDecimalPlaces(byte decimalPlaces)
+    {
+        if (decimalPlaces > 4)
+            throw new ArgumentOutOfRangeException(nameof(decimalPlaces));
+
+        DecimalPlaces = decimalPlaces;
     }
 
     public void Activate() => IsActive = true;

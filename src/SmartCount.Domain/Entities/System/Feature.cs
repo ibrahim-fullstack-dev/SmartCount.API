@@ -1,4 +1,6 @@
 ﻿
+using SmartCount.Domain.Common;
+
 namespace SmartCount.Domain.Entities.System;
 
 public class Feature
@@ -26,19 +28,17 @@ public class Feature
     public static Feature Create(string code,string name,string? description = null)
     {
         code = ValidateCode(code);
-        name = ValidateName(name);
-        description = NormalizeDescription(description);
+        name = ValidateRequiredText(name, nameof(Name), 120);
+        description = ValidateOptionalText(description, nameof(Description), 500);
 
         return new Feature(code, name, description);
     }
 
-    public void UpdateDetails(string name, string? description)
+    public void UpdateDetails(string name,string code, string? description)
     {
-        name = ValidateName(name);
-        description = NormalizeDescription(description);
-
-        Name = name;
-        Description = description;
+        Code = ValidateCode(code);
+        Name = ValidateRequiredText(name, nameof(Name), 120);
+        Description = ValidateOptionalText(description, nameof(Description), 500);
     }
 
     public void Activate() => IsActive = true;
@@ -47,46 +47,42 @@ public class Feature
 
     private static string ValidateCode(string code)
     {
-        if (string.IsNullOrWhiteSpace(code))
-            throw new ArgumentException("Feature code is required.", nameof(code));
+        Guard.AgainstNullOrWhiteSpace(code, nameof(Code));
 
         code = code.Trim().ToUpperInvariant();
 
-        if (code.Length > 50)
-            throw new ArgumentException("Feature code cannot exceed 50 characters.", nameof(code));
+        Guard.AgainstMaxLength(code, 50, nameof(Code));
 
-        if (code.Any(c => !((c >= 'A' && c <= 'Z') ||
-                            (c >= '0' && c <= '9') ||
-                            c == '_'))
-            )
-            throw new ArgumentException("Feature code contains invalid characters.", nameof(code));
+        if (code.Any(c => !((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_')))
+        {
+            throw new ArgumentException(
+                "Feature code contains invalid characters.",
+                nameof(Code));
+        }
 
         return code;
     }
 
-    private static string ValidateName(string name)
+    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
     {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Feature name is required.", nameof(name));
+        Guard.AgainstNullOrWhiteSpace(value, propertyName);
 
-        name = name.Trim();
+        value = value.Trim();
 
-        if (name.Length > 120)
-            throw new ArgumentException("Feature name cannot exceed 120 characters.", nameof(name));
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
 
-        return name;
+        return value;
     }
 
-    private static string? NormalizeDescription(string? description)
+    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
     {
-        if (string.IsNullOrWhiteSpace(description))
+        if (string.IsNullOrWhiteSpace(value))
             return null;
 
-        description = description.Trim();
+        value = value.Trim();
 
-        if (description.Length > 500)
-            throw new ArgumentException("Description cannot exceed 500 characters.", nameof(description));
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
 
-        return description;
+        return value;
     }
 }

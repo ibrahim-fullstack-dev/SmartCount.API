@@ -1,4 +1,5 @@
 ﻿
+using SmartCount.Domain.Common;
 using SmartCount.Domain.Entities.System;
 using SmartCount.Domain.Enums;
 
@@ -103,6 +104,13 @@ public class Subscription
                 nameof(cancelledOn));
         }
 
+        if (cancelledOn < StartDate)
+        {
+            throw new ArgumentException(
+                "Cancellation date cannot be before subscription start.",
+                nameof(cancelledOn));
+        }
+
         Status = SubscriptionStatus.Cancelled;
         CancelledOn = cancelledOn;
         CancelAtPeriodEnd = false;
@@ -132,7 +140,7 @@ public class Subscription
         Status = SubscriptionStatus.Active;
     }
 
-    public void RenewPeriod(DateTime periodStart, DateTime periodEnd)
+    public void RenewPeriod(DateTime periodStart,DateTime periodEnd)
     {
         if (Status is SubscriptionStatus.Cancelled
             or SubscriptionStatus.Expired)
@@ -181,35 +189,38 @@ public class Subscription
 
     private static void Validate(int tenantId,int planId,int currencyId,decimal price,BillingCycle billingCycle,DateTime startDate,DateTime currentPeriodStart,DateTime currentPeriodEnd,DateTime? trialEndsOn)
     {
-        if (tenantId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(tenantId));
+        Guard.AgainstInvalidId(tenantId, nameof(tenantId));
+        Guard.AgainstInvalidId(planId, nameof(planId));
+        Guard.AgainstInvalidId(currencyId, nameof(currencyId));
 
-        if (planId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(planId));
-
-        if (currencyId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(currencyId));
-
-        if (price < 0)
-            throw new ArgumentOutOfRangeException(nameof(price));
+        Guard.AgainstNegativeNumber(price, nameof(price));
 
         if (!Enum.IsDefined(billingCycle))
-            throw new ArgumentOutOfRangeException(nameof(billingCycle));
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(billingCycle));
+        }
 
         if (startDate == default)
+        {
             throw new ArgumentException(
                 "Start date is required.",
                 nameof(startDate));
+        }
 
         if (currentPeriodStart < startDate)
+        {
             throw new ArgumentException(
                 "Current period cannot start before subscription start.",
                 nameof(currentPeriodStart));
+        }
 
         if (currentPeriodEnd <= currentPeriodStart)
+        {
             throw new ArgumentException(
                 "Current period end must be after its start.",
                 nameof(currentPeriodEnd));
+        }
 
         if (trialEndsOn.HasValue &&
             trialEndsOn.Value <= startDate)

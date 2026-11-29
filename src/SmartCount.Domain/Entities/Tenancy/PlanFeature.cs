@@ -1,4 +1,5 @@
 ﻿
+using SmartCount.Domain.Common;
 using SmartCount.Domain.Entities.System;
 
 namespace SmartCount.Domain.Entities.Tenancy;
@@ -19,9 +20,7 @@ public class PlanFeature
 
     public Feature Feature { get; private set; } = null!;
 
-    private PlanFeature()
-    {
-    }
+    private PlanFeature() { }
 
     private PlanFeature(int planId,int featureId,bool isEnabled,int? limitValue)
     {
@@ -33,33 +32,28 @@ public class PlanFeature
 
     public static PlanFeature Create(int planId,int featureId,bool isEnabled,int? limitValue = null)
     {
-        Validate(planId, featureId, isEnabled, limitValue);
+        Guard.AgainstInvalidId(planId, nameof(PlanId));
+        Guard.AgainstInvalidId(featureId, nameof(FeatureId));
+
+        ValidateSettings(isEnabled, limitValue);
 
         return new PlanFeature(planId,featureId,isEnabled,limitValue);
     }
 
-    public void UpdateSettings(bool isEnabled,int? limitValue = null)
+    public void UpdateSettings(bool isEnabled, int? limitValue = null)
     {
-        Validate(PlanId, FeatureId, isEnabled, limitValue);
+        ValidateSettings(isEnabled, limitValue);
 
         IsEnabled = isEnabled;
         LimitValue = limitValue;
     }
 
-    private static void Validate(int planId,int featureId,bool isEnabled,int? limitValue)
+    private static void ValidateSettings(bool isEnabled,int? limitValue)
     {
-        if (planId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(planId));
-
-        if (featureId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(featureId));
-
         if (limitValue < 0)
             throw new ArgumentOutOfRangeException(nameof(limitValue));
 
         if (!isEnabled && limitValue.HasValue)
-            throw new ArgumentException(
-                "A disabled feature cannot have a limit value.",
-                nameof(limitValue));
+            throw new ArgumentException("A disabled feature cannot have a limit value.",nameof(limitValue));
     }
 }

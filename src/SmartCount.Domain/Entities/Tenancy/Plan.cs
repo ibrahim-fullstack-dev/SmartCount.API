@@ -1,4 +1,6 @@
 ﻿
+using SmartCount.Domain.Common;
+
 namespace SmartCount.Domain.Entities.Tenancy;
 
 public class Plan
@@ -32,22 +34,21 @@ public class Plan
     public static Plan Create(string code,string name,decimal monthlyPrice,decimal yearlyPrice,int currencyId,string? description = null)
     {
         code = ValidateCode(code);
-        name = ValidateName(name);
-        description = NormalizeDescription(description);
+        name = ValidateRequiredText(name, nameof(Name), 120);
+        description = ValidateOptionalText(description, nameof(Description), 500);
 
         ValidatePrice(monthlyPrice, nameof(monthlyPrice));
         ValidatePrice(yearlyPrice, nameof(yearlyPrice));
 
-        if (currencyId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(currencyId));
+        Guard.AgainstInvalidId(currencyId, nameof(CurrencyId));
 
         return new Plan(code,name,description,monthlyPrice,yearlyPrice,currencyId);
     }
 
     public void UpdateDetails(string name, string? description)
     {
-        Name = ValidateName(name);
-        Description = NormalizeDescription(description);
+        Name = ValidateRequiredText(name, nameof(Name), 120);
+        Description = ValidateOptionalText(description, nameof(Description), 500);
     }
 
     public void UpdatePricing(decimal monthlyPrice, decimal yearlyPrice)
@@ -65,52 +66,43 @@ public class Plan
 
     private static string ValidateCode(string code)
     {
-        if (string.IsNullOrWhiteSpace(code))
-            throw new ArgumentException("Plan code is required.", nameof(code));
+        Guard.AgainstNullOrWhiteSpace(code, nameof(Code));
 
         code = code.Trim().ToUpperInvariant();
 
-        if (code.Length > 36)
-            throw new ArgumentException(
-                "Plan code cannot exceed 36 characters.", nameof(code));
+        Guard.AgainstMaxLength(code, 36, nameof(Code));
 
-        if (code.Any(c => !(
-            (c >= 'A' && c <= 'Z') ||
-            (c >= '0' && c <= '9') ||
-            c == '_'))
-        )
+        if (code.Any(c =>!((c >= 'A' && c <= 'Z') ||(c >= '0' && c <= '9') ||c == '_')))
+        {
             throw new ArgumentException(
-                "Plan code contains invalid characters.", nameof(code));
+                "Plan code contains invalid characters.",
+                nameof(Code));
+        }
 
         return code;
     }
 
-    private static string ValidateName(string name)
+    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
     {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Plan name is required.", nameof(name));
+        Guard.AgainstNullOrWhiteSpace(value, propertyName);
 
-        name = name.Trim();
+        value = value.Trim();
 
-        if (name.Length > 120)
-            throw new ArgumentException(
-                "Plan name cannot exceed 120 characters.", nameof(name));
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
 
-        return name;
+        return value;
     }
 
-    private static string? NormalizeDescription(string? description)
+    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
     {
-        if (string.IsNullOrWhiteSpace(description))
+        if (string.IsNullOrWhiteSpace(value))
             return null;
 
-        description = description.Trim();
+        value = value.Trim();
 
-        if (description.Length > 500)
-            throw new ArgumentException(
-                "Description cannot exceed 500 characters.", nameof(description));
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
 
-        return description;
+        return value;
     }
 
     private static void ValidatePrice(decimal price, string propertyName)
@@ -119,8 +111,9 @@ public class Plan
             throw new ArgumentOutOfRangeException(
                 propertyName, "Price cannot be negative.");
 
-        if (decimal.Round(price, 2) != price)
+        if (price != decimal.Round(price, 2))
             throw new ArgumentException(
-                "Price cannot have more than 2 decimal places.", propertyName);
+                "Price cannot have more than 2 decimal places.",
+                propertyName);
     }
 }
