@@ -1,5 +1,5 @@
-﻿
-using SmartCount.Domain.Entities.Common;
+﻿using SmartCount.Domain.Common.Entities;
+using SmartCount.Domain.Common;
 
 namespace SmartCount.Domain.Entities.Tenancy;
 
@@ -21,8 +21,11 @@ public class Tenant : AuditableEntity
 
     private Tenant(string code, string name, string domain)
     {
-        Code = ValidateRequiredText(code, nameof(Code), 36);
-        Name = ValidateRequiredText(name, nameof(Name), 120);
+        Guard.AgainstMaxLength(code, 36, nameof(Code));
+        Guard.AgainstMaxLength(name, 120, nameof(Name));
+
+        Code = code;
+        Name = name;
         Domain = NormalizeDomain(domain);
 
         IsActive = true;
@@ -37,10 +40,10 @@ public class Tenant : AuditableEntity
     public void UpdateDetails(string name, string domain)
     {
         // Validate everything before changing the entity
-        var validatedName = ValidateRequiredText(name, nameof(Name), 120);
+        Guard.AgainstMaxLength(name, 120, nameof(Name));
         var validatedDomain = NormalizeDomain(domain);
 
-        Name = validatedName;
+        Name = name;
         Domain = validatedDomain;
     }
 
@@ -101,34 +104,11 @@ public class Tenant : AuditableEntity
         IsSuspended = false;
     }
 
-
-    private static string ValidateRequiredText(string? value,string propertyName,int maxLength)
+    private static string NormalizeDomain(string domain)
     {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new ArgumentException(
-                $"{propertyName} cannot be empty.",
-                propertyName);
-        }
+        Guard.AgainstMaxLength(domain,255,nameof(Domain));
 
-        var normalized = value.Trim();
-
-        if (normalized.Length > maxLength)
-        {
-            throw new ArgumentException(
-                $"{propertyName} cannot exceed {maxLength} characters.",
-                propertyName);
-        }
-
-        return normalized;
-    }
-
-    private static string NormalizeDomain(string? domain)
-    {
-        var normalized = ValidateRequiredText(
-            domain,
-            nameof(Domain),
-            255).ToLowerInvariant();
+        string normalized = domain.ToLowerInvariant();
 
         if (Uri.CheckHostName(normalized) != UriHostNameType.Dns)
         {
