@@ -1,5 +1,4 @@
-﻿
-using SmartCount.Domain.Common;
+﻿using SmartCount.Domain.Common;
 
 namespace SmartCount.Domain.Entities.System;
 
@@ -27,8 +26,6 @@ public class Currency
 
     public static Currency Create(string code,string nameAr,string nameEn,string? symbol = null,byte decimalPlaces = 2)
     {
-        code = ValidateRequiredText(code, nameof(Code), 3).ToUpperInvariant();
-
         code = ValidateCode(code);
         nameAr = ValidateRequiredText(nameAr, nameof(NameAr), 120);
         nameEn = ValidateRequiredText(nameEn, nameof(NameEn), 120);
@@ -40,12 +37,8 @@ public class Currency
         return new Currency(code, nameAr, nameEn, symbol, decimalPlaces);
     }
 
-    public void UpdateDetails(string code, string nameAr, string nameEn, string? symbol)
+    public void UpdateDetails(string code,string nameAr,string nameEn,string? symbol)
     {
-        code = ValidateRequiredText(code, nameof(Code), 3)
-        .ToUpperInvariant();
-
-
         code = ValidateCode(code);
         nameAr = ValidateRequiredText(nameAr, nameof(NameAr), 120);
         nameEn = ValidateRequiredText(nameEn, nameof(NameEn), 120);
@@ -67,29 +60,33 @@ public class Currency
 
         value = value.Trim();
 
-        Guard.AgainstMaxLength(value,maxLength, propertyName);
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
 
         return value;
     }
 
     private static string ValidateCode(string code)
     {
-        if (code.Any(c => c < 'A' || c > 'Z'))
+        Guard.AgainstNullOrWhiteSpace(code, nameof(Code));
+
+        code = code.Trim().ToUpperInvariant();
+
+        if (code.Length != 3 || code.Any(c => c < 'A' || c > 'Z'))
             throw new ArgumentException(
-                "Code must contain English letters only.",
-                nameof(code));
+                "Currency code must contain exactly 3 English letters.",
+                nameof(Code));
 
         return code;
     }
 
     private static string? ValidateSymbol(string? symbol)
     {
-        Guard.AgainstNullOrWhiteSpace(symbol, nameof(symbol));
+        if (string.IsNullOrWhiteSpace(symbol))
+            return null;
 
         symbol = symbol.Trim();
 
-        if (symbol.Length > 10)
-            throw new ArgumentException("Symbol cannot exceed 10 characters.", nameof(symbol));
+        Guard.AgainstMaxLength(symbol, 10, nameof(Symbol));
 
         return symbol;
     }

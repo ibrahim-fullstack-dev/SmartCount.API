@@ -1,4 +1,6 @@
-﻿using SmartCount.Domain.Common.Entities;
+﻿
+using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.Organization;
 
@@ -18,84 +20,70 @@ public class Company : AuditableEntity
 
     public bool IsActive { get; private set; }
 
-    public bool IsActive { get; private set; }
-
-    private Company()
-    {
-    }
+    private Company() { }
 
     private Company(int tenantId,string name,int defaultCurrencyId,string? address,string? registrationNumber,string? taxNumber)
     {
+        Guard.AgainstInvalidId(tenantId,nameof(tenantId));
+        Guard.AgainstInvalidId(defaultCurrencyId, nameof(defaultCurrencyId));
+
         TenantId = tenantId;
         DefaultCurrencyId = defaultCurrencyId;
-        Name = NormalizeRequired(name, 80);
-        Address = NormalizeOptional(address, 250);
-        RegistrationNumber = NormalizeOptional(registrationNumber, 36);
-        TaxNumber = NormalizeOptional(taxNumber, 36);
+
+        Name = ValidateRequiredText(name, nameof(Name), 80);
+
+        Address = ValidateOptionalText(address, nameof(Address), 250);
+        RegistrationNumber = ValidateOptionalText(registrationNumber, nameof(RegistrationNumber), 36);
+        TaxNumber = ValidateOptionalText(taxNumber, nameof(TaxNumber), 36);
+
         IsActive = true;
     }
 
-    public static Company Create(int tenantId,string name,int defaultCurrencyId,string? address,string? registrationNumber,string? taxNumber)
+    public static Company Create(int tenantId,string name,int defaultCurrencyId,string? address = null,string? registrationNumber = null,string? taxNumber = null)
     {
-        if (tenantId <= 0)
-            throw new ArgumentException("Tenant ID must be greater than zero.");
-
-        if (defaultCurrencyId <= 0)
-            throw new ArgumentException("Currency ID must be greater than zero.");
 
         return new Company(tenantId,name,defaultCurrencyId,address,registrationNumber,taxNumber);
     }
 
     public void UpdateDetails(string name,string? address,string? registrationNumber,string? taxNumber)
     {
-        Name = NormalizeRequired(name, 80);
-        Address = NormalizeOptional(address, 250);
-        RegistrationNumber = NormalizeOptional(registrationNumber, 36);
-        TaxNumber = NormalizeOptional(taxNumber, 36);
+        Name = ValidateRequiredText(name, nameof(Name), 80);
+
+        Address = ValidateOptionalText(address, nameof(Address), 250);
+        RegistrationNumber = ValidateOptionalText(registrationNumber, nameof(RegistrationNumber), 36);
+        TaxNumber = ValidateOptionalText(taxNumber, nameof(TaxNumber), 36);
     }
 
     public void ChangeDefaultCurrency(int currencyId)
     {
-        if (currencyId <= 0)
-            throw new ArgumentException("Currency ID must be greater than zero.");
+        Guard.AgainstInvalidId(currencyId, nameof(DefaultCurrencyId));
 
         DefaultCurrencyId = currencyId;
     }
 
-    public void Deactivate()
-    {
-        IsActive = false;
-    }
+    public void Activate() => IsActive = true;
 
-    public void Activate()
-    {
-        IsActive = true;
-    }
+    public void Deactivate() => IsActive = false;
 
-    private static string NormalizeRequired(string value, int maxLength)
+    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
     {
-        if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("Value is required.");
+        Guard.AgainstNullOrWhiteSpace(value, propertyName);
 
         value = value.Trim();
 
-        if (value.Length > maxLength)
-            throw new ArgumentException(
-                $"Value cannot exceed {maxLength} characters.");
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
 
         return value;
     }
 
-    private static string? NormalizeOptional(string? value, int maxLength)
+    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
     {
         if (string.IsNullOrWhiteSpace(value))
             return null;
 
         value = value.Trim();
 
-        if (value.Length > maxLength)
-            throw new ArgumentException(
-                $"Value cannot exceed {maxLength} characters.");
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
 
         return value;
     }
