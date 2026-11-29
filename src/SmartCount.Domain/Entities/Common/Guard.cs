@@ -23,4 +23,28 @@ public static class Guard
             throw new ArgumentException(
                 $"{parameterName} cannot exceed {maxLength} characters.");
     }
+
+    public static void AgainstNegativeNumber(decimal value, string parameterName)
+    {
+        if (value < 0)
+            throw new ArgumentOutOfRangeException(
+                parameterName,
+                $"{parameterName} cannot be negative.");
+    }
+
+    public static void AgainstPositiveNumber(decimal value, string parameterName)
+    {
+        if (value <= 0)
+            throw new ArgumentOutOfRangeException(
+                parameterName,
+                $"{parameterName} must be positive.");
+    }
+
+    public static void AgainstZero(decimal value, string parameterName)
+    {
+        if (value == 0)
+            throw new ArgumentOutOfRangeException(
+                parameterName,
+                $"{parameterName} cannot be zero.");
+    }
 }
