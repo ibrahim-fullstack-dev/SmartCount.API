@@ -1,8 +1,10 @@
-﻿using SmartCount.Domain.Common.Entities;
+﻿
+using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.Accounting;
 
-public class AccountGroup: AuditableEntity
+public class AccountGroup : AuditableEntity
 {
     public int CompanyId { get; private set; }
 
@@ -23,26 +25,52 @@ public class AccountGroup: AuditableEntity
         CompanyId = companyId;
         AccountTypeId = accountTypeId;
         ParentGroupId = parentGroupId;
-        Name = name;
         Code = code;
+        Name = name;
     }
 
     public static AccountGroup Create(int companyId,int accountTypeId,int? parentGroupId,string code,string name)
     {
-        return new AccountGroup(
-           companyId,
-           accountTypeId,
-           parentGroupId,
-           name.Trim(),
-           code.Trim());
+        Guard.AgainstInvalidId(companyId, nameof(companyId));
+        Guard.AgainstInvalidId(accountTypeId, nameof(accountTypeId));
+
+        if (parentGroupId.HasValue)
+        {
+            Guard.AgainstInvalidId(
+                parentGroupId.Value,
+                nameof(parentGroupId));
+        }
+
+        code = ValidateRequiredText(code, nameof(Code), 36);
+        name = ValidateRequiredText(name, nameof(Name), 120);
+
+        return new AccountGroup( companyId, accountTypeId, parentGroupId, code, name);
     }
 
     public void Update(int accountTypeId,int? parentGroupId,string name)
     {
+        Guard.AgainstInvalidId(accountTypeId, nameof(accountTypeId));
+
+        if (parentGroupId.HasValue)
+        {
+            Guard.AgainstInvalidId(
+                parentGroupId.Value,
+                nameof(parentGroupId));
+        }
 
         AccountTypeId = accountTypeId;
         ParentGroupId = parentGroupId;
-        Name = name.Trim();
+        Name = ValidateRequiredText(name, nameof(Name), 120);
     }
 
+    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
+    {
+        Guard.AgainstNullOrWhiteSpace(value, propertyName);
+
+        value = value.Trim();
+
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
+
+        return value;
+    }
 }

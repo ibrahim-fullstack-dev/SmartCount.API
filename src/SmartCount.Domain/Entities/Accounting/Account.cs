@@ -1,4 +1,6 @@
-﻿using SmartCount.Domain.Common.Entities;
+﻿
+using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.Accounting;
 
@@ -18,7 +20,9 @@ public class Account : AuditableEntity
 
     public AccountGroup AccountGroup { get; private set; } = null!;
 
-    private Account() { }
+    private Account()
+    {
+    }
 
     private Account(int companyId,int accountGroupId,string code,string name,string? description)
     {
@@ -32,28 +36,20 @@ public class Account : AuditableEntity
 
     public static Account Create(int companyId,int accountGroupId,string code,string name,string? description = null)
     {
-        return new Account(
-            companyId,
-            accountGroupId,
-            code.Trim(),
-            name.Trim(),
-            string.IsNullOrWhiteSpace(description)
-                ? null
-                : description.Trim());
+        Guard.AgainstInvalidId(companyId, nameof(companyId));
+        Guard.AgainstInvalidId(accountGroupId, nameof(accountGroupId));
+
+        code = ValidateRequiredText(code, nameof(Code), 36);
+        name = ValidateRequiredText(name, nameof(Name), 120);
+        description = ValidateOptionalText(description, nameof(Description), 500);
+
+        return new Account(companyId,accountGroupId,code,name,description);
     }
 
     public void UpdateDetails(string name, string? description)
     {
-
-        Name = name.Trim();
-        Description = string.IsNullOrWhiteSpace(description)
-            ? null
-            : description.Trim();
-    }
-
-    public void Deactivate()
-    {
-        IsActive = false;
+        Name = ValidateRequiredText(name, nameof(Name), 120);
+        Description = ValidateOptionalText(description, nameof(Description), 500);
     }
 
     public void Activate()
@@ -61,4 +57,31 @@ public class Account : AuditableEntity
         IsActive = true;
     }
 
+    public void Deactivate()
+    {
+        IsActive = false;
+    }
+
+    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
+    {
+        Guard.AgainstNullOrWhiteSpace(value, propertyName);
+
+        value = value.Trim();
+
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
+
+        return value;
+    }
+
+    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        value = value.Trim();
+
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
+
+        return value;
+    }
 }

@@ -1,4 +1,6 @@
-﻿using SmartCount.Domain.Common.Entities;
+﻿
+using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
 using SmartCount.Domain.Entities.Organization;
 
 namespace SmartCount.Domain.Entities.Accounting;
@@ -6,6 +8,7 @@ namespace SmartCount.Domain.Entities.Accounting;
 public class CostCenter : AuditableEntity
 {
     public int CompanyId { get; private set; }
+
     public string Code { get; private set; } = null!;
     public string Name { get; private set; } = null!;
 
@@ -16,40 +19,33 @@ public class CostCenter : AuditableEntity
     private CostCenter(int companyId, string code, string name)
     {
         CompanyId = companyId;
-        Code = code.Trim();
-        Name = name.Trim();
+        Code = code;
+        Name = name;
     }
 
     public static CostCenter Create(int companyId, string code, string name)
     {
-        Validate(companyId, code, name);
+        Guard.AgainstInvalidId(companyId, nameof(companyId));
+
+        code = ValidateRequiredText(code, nameof(Code), 9);
+        name = ValidateRequiredText(name, nameof(Name), 120);
 
         return new CostCenter(companyId, code, name);
     }
 
-    public void Update(string code, string name)
+    public void UpdateName(string name)
     {
-        Validate(CompanyId, code, name);
-
-        Code = code.Trim();
-        Name = name.Trim();
+        Name = ValidateRequiredText(name, nameof(Name), 120);
     }
 
-    private static void Validate(int companyId, string code, string name)
+    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
     {
-        if (companyId <= 0)
-            throw new ArgumentException("Invalid company ID.");
+        Guard.AgainstNullOrWhiteSpace(value, propertyName);
 
-        if (string.IsNullOrWhiteSpace(code))
-            throw new ArgumentException("Cost center code is required.");
+        value = value.Trim();
 
-        if (code.Trim().Length > 9)
-            throw new ArgumentException("Cost center code cannot exceed 9 characters.");
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
 
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Cost center name is required.");
-
-        if (name.Trim().Length > 120)
-            throw new ArgumentException("Cost center name cannot exceed 120 characters.");
+        return value;
     }
 }

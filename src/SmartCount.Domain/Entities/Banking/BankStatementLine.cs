@@ -1,13 +1,18 @@
-﻿using SmartCount.Domain.Common.Entities;
+﻿
+using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.Banking;
 
 public class BankStatementLine : AuditableEntity
 {
     public int BankStatementId { get; private set; }
+
     public decimal Amount { get; private set; }
+
     public string? Description { get; private set; }
     public string? ReferenceNumber { get; private set; }
+
     public DateTime TransactionDate { get; private set; }
     public DateTime ValueDate { get; private set; }
 
@@ -19,61 +24,66 @@ public class BankStatementLine : AuditableEntity
     {
         BankStatementId = bankStatementId;
         Amount = amount;
-        Description = description?.Trim();
-        ReferenceNumber = referenceNumber?.Trim();
+        Description = description;
+        ReferenceNumber = referenceNumber;
         TransactionDate = transactionDate;
         ValueDate = valueDate;
     }
 
     public static BankStatementLine Create(int bankStatementId,decimal amount,string? description,string? referenceNumber,DateTime transactionDate,DateTime valueDate)
     {
-        Validate(
-            bankStatementId,
-            description,
-            referenceNumber,
-            transactionDate,
-            valueDate);
+        Guard.AgainstInvalidId(bankStatementId, nameof(bankStatementId));
 
-        return new BankStatementLine(
-            bankStatementId,
-            amount,
-            description,
-            referenceNumber,
-            transactionDate,
-            valueDate);
+        Guard.AgainstZero(amount, nameof(amount));
+
+        description = ValidateOptionalText(
+            description, nameof(Description), 500);
+
+        referenceNumber = ValidateOptionalText(
+            referenceNumber, nameof(ReferenceNumber), 36);
+
+        ValidateDates(transactionDate, valueDate);
+
+        return new BankStatementLine(bankStatementId,amount,description,referenceNumber,transactionDate,valueDate);
     }
 
     public void Update(decimal amount,string? description,string? referenceNumber,DateTime transactionDate,DateTime valueDate)
     {
-        Validate(
-            BankStatementId,
-            description,
-            referenceNumber,
-            transactionDate,
-            valueDate);
+        Guard.AgainstZero(amount, nameof(amount));
+
+        description = ValidateOptionalText(
+            description, nameof(Description), 500);
+
+        referenceNumber = ValidateOptionalText(
+            referenceNumber, nameof(ReferenceNumber), 36);
+
+        ValidateDates(transactionDate, valueDate);
 
         Amount = amount;
-        Description = description?.Trim();
-        ReferenceNumber = referenceNumber?.Trim();
+        Description = description;
+        ReferenceNumber = referenceNumber;
         TransactionDate = transactionDate;
         ValueDate = valueDate;
     }
 
-    private static void Validate(int bankStatementId,string? description,string? referenceNumber,DateTime transactionDate,DateTime valueDate)
+    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
     {
-        if (bankStatementId <= 0)
-            throw new ArgumentException("Invalid bank statement ID.");
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
 
-        if (description?.Length > 500)
-            throw new ArgumentException("Description cannot exceed 500 characters.");
+        value = value.Trim();
 
-        if (referenceNumber?.Length > 36)
-            throw new ArgumentException("Reference number cannot exceed 36 characters.");
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
 
-        if (transactionDate == default)
-            throw new ArgumentException("Transaction date is required.");
+        return value;
+    }
 
-        if (valueDate == default)
-            throw new ArgumentException("Value date is required.");
+    private static void ValidateDates(DateTime transactionDate,DateTime valueDate)
+    {
+        Guard.AgainstDefaultDate(
+            transactionDate, nameof(TransactionDate));
+
+        Guard.AgainstDefaultDate(
+            valueDate, nameof(ValueDate));
     }
 }

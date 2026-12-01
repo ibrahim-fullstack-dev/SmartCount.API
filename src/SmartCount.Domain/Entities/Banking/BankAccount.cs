@@ -1,8 +1,11 @@
-﻿using SmartCount.Domain.Common.Entities;
+﻿
+using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
+using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Organization;
 using SmartCount.Domain.Entities.System;
 
-namespace SmartCount.Domain.Entities.Accounting;
+namespace SmartCount.Domain.Entities.Banking;
 
 public class BankAccount : AuditableEntity
 {
@@ -12,7 +15,7 @@ public class BankAccount : AuditableEntity
 
     public string AccountNumber { get; private set; } = null!;
     public string BankName { get; private set; } = null!;
-    public string RoutingNumber { get; private set; } = null!;
+    public string? RoutingNumber { get; private set; }
 
     // Navigation Properties
     public Account Account { get; private set; } = null!;
@@ -21,66 +24,73 @@ public class BankAccount : AuditableEntity
 
     private BankAccount() { }
 
-    private BankAccount(int accountId,int companyId,int currencyId,string accountNumber,string bankName,string routingNumber)
+    private BankAccount(int accountId,int companyId,int currencyId,string accountNumber,string bankName,string? routingNumber)
     {
         AccountId = accountId;
         CompanyId = companyId;
         CurrencyId = currencyId;
-        AccountNumber = accountNumber.Trim();
-        BankName = bankName.Trim();
-        RoutingNumber = routingNumber.Trim();
+        AccountNumber = accountNumber;
+        BankName = bankName;
+        RoutingNumber = routingNumber;
     }
 
-
-    public static BankAccount Create(int accountId,int companyId,int currencyId,string accountNumber,string bankName,string routingNumber)
+    public static BankAccount Create(int accountId,int companyId,int currencyId,string accountNumber,string bankName,string? routingNumber)
     {
-        if (accountId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(accountId));
+        Guard.AgainstInvalidId(accountId, nameof(accountId));
+        Guard.AgainstInvalidId(companyId, nameof(companyId));
+        Guard.AgainstInvalidId(currencyId, nameof(currencyId));
 
-        if (companyId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(companyId));
+        accountNumber = ValidateRequiredText(
+            accountNumber, nameof(AccountNumber), 36);
 
-        ValidateDetails(currencyId, accountNumber, bankName, routingNumber);
+        bankName = ValidateRequiredText(
+            bankName, nameof(BankName), 80);
 
-        return new BankAccount(
-            accountId,
-            companyId,
-            currencyId,
-            accountNumber,
-            bankName,
-            routingNumber);
+        routingNumber = ValidateOptionalText(
+            routingNumber, nameof(RoutingNumber), 36);
+
+        return new BankAccount(accountId,companyId,currencyId,accountNumber,bankName,routingNumber);
     }
 
-    public void Update(int currencyId,string accountNumber,string bankName,string routingNumber)
+    public void UpdateDetails(string accountNumber,string bankName,string routingNumber)
     {
-        ValidateDetails(currencyId, accountNumber, bankName, routingNumber);
+        AccountNumber = ValidateRequiredText(
+            accountNumber, nameof(AccountNumber), 36);
+
+        BankName = ValidateRequiredText(
+            bankName, nameof(BankName), 80);
+
+        RoutingNumber = ValidateRequiredText(
+            routingNumber, nameof(RoutingNumber), 36);
+    }
+
+    public void ChangeCurrency(int currencyId)
+    {
+        Guard.AgainstInvalidId(currencyId, nameof(currencyId));
 
         CurrencyId = currencyId;
-        AccountNumber = accountNumber.Trim();
-        BankName = bankName.Trim();
-        RoutingNumber = routingNumber.Trim();
     }
 
-    private static void ValidateDetails(int currencyId,string accountNumber,string bankName,string routingNumber)
+    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
     {
-        if (currencyId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(currencyId));
+        Guard.AgainstNullOrWhiteSpace(value, propertyName);
 
-        ValidateText(accountNumber, nameof(accountNumber), 36);
-        ValidateText(bankName, nameof(bankName), 80);
-        ValidateText(routingNumber, nameof(routingNumber), 36);
+        value = value.Trim();
+
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
+
+        return value;
     }
 
-    private static void ValidateText(string value,string propertyName,int maxLength)
+    private static string? ValidateOptionalText(string? value, string propertyName, int maxLength)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException(
-                $"{propertyName} is required.", propertyName);
+            return null;
 
-        if (value.Trim().Length > maxLength)
-            throw new ArgumentException(
-                $"{propertyName} cannot exceed {maxLength} characters.",
-                propertyName);
+        value = value.Trim();
+
+        Guard.AgainstMaxLength(value, maxLength, propertyName);
+
+        return value;
     }
-
 }
