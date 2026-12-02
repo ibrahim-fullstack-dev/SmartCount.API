@@ -1,7 +1,7 @@
 ﻿using SmartCount.Domain.Common;
 using SmartCount.Domain.Common.Entities;
 
-namespace SmartCount.Domain.Entities.Client;
+namespace SmartCount.Domain.Entities.Clients;
 
 public class Client : AuditableEntity
 {
