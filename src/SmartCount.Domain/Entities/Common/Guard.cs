@@ -78,4 +78,51 @@ public static class Guard
             throw new ArgumentException(
                 $"Invalid {parameterName}.", parameterName);
     }
+
+    public static string ValidateRequiredText(string? value,int maxLength,string parameterName)
+    {
+        AgainstNullOrWhiteSpace(value, parameterName);
+
+        value = value!.Trim();
+
+        AgainstMaxLength(value, maxLength, parameterName);
+
+        return value;
+    }
+
+    public static string? ValidateOptionalText(string? value,int maxLength,string parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        value = value.Trim();
+
+        AgainstMaxLength(value, maxLength, parameterName);
+
+        return value;
+    }
+
+    public static void AgainstOutOfRange(decimal value,decimal minValue,decimal maxValue,string parameterName)
+    {
+        if (minValue > maxValue)
+            throw new ArgumentException(
+                "Minimum value cannot be greater than maximum value.");
+
+        if (value < minValue || value > maxValue)
+            throw new ArgumentOutOfRangeException(
+                parameterName,
+                $"{parameterName} must be between {minValue} and {maxValue}.");
+    }
+
+    public static void AgainstOutOfRange(int value, int minValue, int maxValue, string parameterName)
+    {
+        if (minValue > maxValue)
+            throw new ArgumentException(
+                "Minimum value cannot be greater than maximum value.");
+
+        if (value < minValue || value > maxValue)
+            throw new ArgumentOutOfRangeException(
+                parameterName,
+                $"{parameterName} must be between {minValue} and {maxValue}.");
+    }
 }
