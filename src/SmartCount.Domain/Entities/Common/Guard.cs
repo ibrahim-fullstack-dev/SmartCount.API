@@ -125,4 +125,19 @@ public static class Guard
                 parameterName,
                 $"{parameterName} must be between {minValue} and {maxValue}.");
     }
+
+    public static string ValidateCode(string? value,int maxLength,string parameterName)
+    {
+        AgainstNullOrWhiteSpace(value, parameterName);
+
+        value = value!.Trim().ToUpperInvariant();
+
+        AgainstMaxLength(value, maxLength, parameterName);
+
+        if (!value.All(c => char.IsAsciiLetterOrDigit(c) || c == '_'))
+            throw new ArgumentException(
+                $"{parameterName} can only contain English letters, numbers, and underscores.");
+
+        return value;
+    }
 }

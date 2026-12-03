@@ -29,23 +29,30 @@ public class Client : AuditableEntity
     {
         Guard.AgainstInvalidId(companyId, nameof(companyId));
 
-        name = ValidateRequiredText(name, nameof(Name), 120);
-        address = ValidateOptionalText(address, nameof(Address), 250);
-        email = ValidateEmail(email);
-        phone = ValidateOptionalText(phone, nameof(Phone), 30);
-        taxNumber = ValidateOptionalText(taxNumber, nameof(TaxNumber), 36);
+        name = Guard.ValidateRequiredText(name, 120,nameof(Name) );
 
-        return new Client(
-            companyId, name, address, email, phone, taxNumber);
+        address = Guard.ValidateOptionalText(address, 250,nameof(Address) );
+
+        email = Guard.ValidateOptionalText(email, 36, nameof(Email));
+        Guard.AgainstInvalidEmail(email, nameof(email));
+
+        phone = Guard.ValidateOptionalText(phone, 30, nameof(Phone) );
+        taxNumber = Guard.ValidateOptionalText(taxNumber, 36, nameof(TaxNumber));
+
+        return new Client(companyId, name, address, email, phone, taxNumber);
     }
 
     public void UpdateDetails(string name,string? address,string? email,string? phone,string? taxNumber)
     {
-        name = ValidateRequiredText(name, nameof(Name), 120);
-        address = ValidateOptionalText(address, nameof(Address), 250);
-        email = ValidateEmail(email);
-        phone = ValidateOptionalText(phone, nameof(Phone), 30);
-        taxNumber = ValidateOptionalText(taxNumber, nameof(TaxNumber), 36);
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
+
+        address = Guard.ValidateOptionalText(address, 250, nameof(Address));
+
+        email = Guard.ValidateOptionalText(email, 36, nameof(Email));
+        Guard.AgainstInvalidEmail(email, nameof(email));
+
+        phone = Guard.ValidateOptionalText(phone, 30, nameof(Phone));
+        taxNumber = Guard.ValidateOptionalText(taxNumber, 36, nameof(TaxNumber));
 
         Name = name;
         Address = address;
@@ -54,35 +61,4 @@ public class Client : AuditableEntity
         TaxNumber = taxNumber;
     }
 
-    private static string ValidateRequiredText(string value, string propertyName, int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
-    private static string? ValidateOptionalText(string? value, string propertyName, int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return null;
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
-    private static string? ValidateEmail(string? email)
-    {
-        email = ValidateOptionalText(email, nameof(Email), 254);
-
-        Guard.AgainstInvalidEmail(email, nameof(Email));
-
-        return email;
-    }
 }

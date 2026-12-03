@@ -33,9 +33,9 @@ public class Plan
 
     public static Plan Create(string code,string name,decimal monthlyPrice,decimal yearlyPrice,int currencyId,string? description = null)
     {
-        code = ValidateCode(code);
-        name = ValidateRequiredText(name, nameof(Name), 120);
-        description = ValidateOptionalText(description, nameof(Description), 500);
+        code = Guard.ValidateCode(code, 9, nameof(Code));
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
+        description = Guard.ValidateOptionalText(description, 500, nameof(Description));
 
         ValidatePrice(monthlyPrice, nameof(monthlyPrice));
         ValidatePrice(yearlyPrice, nameof(yearlyPrice));
@@ -47,8 +47,8 @@ public class Plan
 
     public void UpdateDetails(string name, string? description)
     {
-        Name = ValidateRequiredText(name, nameof(Name), 120);
-        Description = ValidateOptionalText(description, nameof(Description), 500);
+        Name = Guard.ValidateRequiredText(name, 120, nameof(Name));
+        Description = Guard.ValidateOptionalText(description, 500, nameof(Description));
     }
 
     public void UpdatePricing(decimal monthlyPrice, decimal yearlyPrice)
@@ -64,52 +64,9 @@ public class Plan
 
     public void Deactivate() => IsActive = false;
 
-    private static string ValidateCode(string code)
-    {
-        Guard.AgainstNullOrWhiteSpace(code, nameof(Code));
-
-        code = code.Trim().ToUpperInvariant();
-
-        Guard.AgainstMaxLength(code, 36, nameof(Code));
-
-        if (code.Any(c =>!((c >= 'A' && c <= 'Z') ||(c >= '0' && c <= '9') ||c == '_')))
-        {
-            throw new ArgumentException(
-                "Plan code contains invalid characters.",
-                nameof(Code));
-        }
-
-        return code;
-    }
-
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
-    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return null;
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
     private static void ValidatePrice(decimal price, string propertyName)
     {
-        if (price < 0)
-            throw new ArgumentOutOfRangeException(
-                propertyName, "Price cannot be negative.");
+        Guard.AgainstPositiveNumber(price, propertyName);
 
         if (price != decimal.Round(price, 2))
             throw new ArgumentException(

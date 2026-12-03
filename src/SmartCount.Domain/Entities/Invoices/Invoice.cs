@@ -51,10 +51,10 @@ public class Invoice : AuditableEntity
             clientId,
             nameof(clientId));
 
-        invoiceNumber = ValidateRequiredText(
+        invoiceNumber = Guard.ValidateRequiredText(
             invoiceNumber,
-            nameof(InvoiceNumber),
-            36);
+            36,
+            nameof(InvoiceNumber));
 
         Guard.AgainstInvalidDateRange(
             issueDate,
@@ -69,10 +69,10 @@ public class Invoice : AuditableEntity
     {
         EnsureDraft();
 
-        invoiceNumber = ValidateRequiredText(
+        invoiceNumber = Guard.ValidateRequiredText(
             invoiceNumber,
-            nameof(InvoiceNumber),
-            36);
+            36,
+            nameof(InvoiceNumber));
 
         Guard.AgainstInvalidDateRange(
             issueDate,
@@ -140,14 +140,4 @@ public class Invoice : AuditableEntity
         }
     }
 
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
 }

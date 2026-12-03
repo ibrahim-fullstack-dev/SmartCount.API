@@ -51,7 +51,7 @@ public class AssetCategory : AuditableEntity
         Guard.AgainstInvalidId(expenseAccountId, nameof(expenseAccountId));
         Guard.AgainstInvalidId(depreciationAccountId, nameof(depreciationAccountId));
 
-        name = ValidateName(name);
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
 
         ValidateDepreciationMethod(depreciationMethod);
         Guard.AgainstPositiveNumber(usefulLifeMonths, nameof(usefulLifeMonths));
@@ -65,7 +65,7 @@ public class AssetCategory : AuditableEntity
         Guard.AgainstInvalidId(expenseAccountId, nameof(expenseAccountId));
         Guard.AgainstInvalidId(depreciationAccountId, nameof(depreciationAccountId));
 
-        name = ValidateName(name);
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
 
         ValidateDepreciationMethod(depreciationMethod);
         Guard.AgainstPositiveNumber(usefulLifeMonths, nameof(usefulLifeMonths));
@@ -76,17 +76,6 @@ public class AssetCategory : AuditableEntity
         DepreciationAccountId = depreciationAccountId;
         DepreciationMethod = depreciationMethod;
         UsefulLifeMonths = usefulLifeMonths;
-    }
-
-    private static string ValidateName(string name)
-    {
-        Guard.AgainstNullOrWhiteSpace(name, nameof(Name));
-
-        name = name.Trim();
-
-        Guard.AgainstMaxLength(name, 120, nameof(Name));
-
-        return name;
     }
 
     private static void ValidateDepreciationMethod(DepreciationMethod depreciationMethod)

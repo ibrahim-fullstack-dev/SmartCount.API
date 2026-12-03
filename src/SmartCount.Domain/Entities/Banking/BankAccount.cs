@@ -40,28 +40,22 @@ public class BankAccount : AuditableEntity
         Guard.AgainstInvalidId(companyId, nameof(companyId));
         Guard.AgainstInvalidId(currencyId, nameof(currencyId));
 
-        accountNumber = ValidateRequiredText(
-            accountNumber, nameof(AccountNumber), 36);
+        accountNumber = Guard.ValidateRequiredText(accountNumber, 36, nameof(AccountNumber));
 
-        bankName = ValidateRequiredText(
-            bankName, nameof(BankName), 80);
+        bankName = Guard.ValidateRequiredText(bankName, 80, nameof(BankName));
 
-        routingNumber = ValidateOptionalText(
-            routingNumber, nameof(RoutingNumber), 36);
+        routingNumber = Guard.ValidateOptionalText(routingNumber, 36, nameof(RoutingNumber));
 
         return new BankAccount(accountId,companyId,currencyId,accountNumber,bankName,routingNumber);
     }
 
     public void UpdateDetails(string accountNumber,string bankName,string routingNumber)
     {
-        AccountNumber = ValidateRequiredText(
-            accountNumber, nameof(AccountNumber), 36);
+        AccountNumber = Guard.ValidateRequiredText(accountNumber, 36, nameof(AccountNumber));
 
-        BankName = ValidateRequiredText(
-            bankName, nameof(BankName), 80);
+        BankName = Guard.ValidateRequiredText(bankName, 80, nameof(BankName));
 
-        RoutingNumber = ValidateRequiredText(
-            routingNumber, nameof(RoutingNumber), 36);
+        RoutingNumber = Guard.ValidateOptionalText(routingNumber, 36, nameof(RoutingNumber));
     }
 
     public void ChangeCurrency(int currencyId)
@@ -71,26 +65,4 @@ public class BankAccount : AuditableEntity
         CurrencyId = currencyId;
     }
 
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
-    private static string? ValidateOptionalText(string? value, string propertyName, int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return null;
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
 }

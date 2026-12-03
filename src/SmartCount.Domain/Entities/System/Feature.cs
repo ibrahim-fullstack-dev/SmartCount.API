@@ -27,9 +27,9 @@ public class Feature
 
     public static Feature Create(string code,string name,string? description = null)
     {
-        code = ValidateCode(code);
-        name = ValidateRequiredText(name, nameof(Name), 120);
-        description = ValidateOptionalText(description, nameof(Description), 500);
+        code = Guard.ValidateCode(code, 9, nameof(Code));
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
+        description = Guard.ValidateOptionalText(description, 500, nameof(Description));
 
         return new Feature(code, name, description);
     }
@@ -37,8 +37,8 @@ public class Feature
     public void UpdateDetails(string name,string code, string? description)
     {
         Code = ValidateCode(code);
-        Name = ValidateRequiredText(name, nameof(Name), 120);
-        Description = ValidateOptionalText(description, nameof(Description), 500);
+        Name = Guard.ValidateRequiredText(name, 120, nameof(Name));
+        Description = Guard.ValidateOptionalText(description, 500, nameof(Description));
     }
 
     public void Activate() => IsActive = true;
@@ -63,26 +63,4 @@ public class Feature
         return code;
     }
 
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
-    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return null;
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
 }

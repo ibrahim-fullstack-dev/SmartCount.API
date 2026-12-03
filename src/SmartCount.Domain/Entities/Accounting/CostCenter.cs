@@ -27,25 +27,15 @@ public class CostCenter : AuditableEntity
     {
         Guard.AgainstInvalidId(companyId, nameof(companyId));
 
-        code = ValidateRequiredText(code, nameof(Code), 9);
-        name = ValidateRequiredText(name, nameof(Name), 120);
+        code = Guard.ValidateCode(code, 9, nameof(Code));
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
 
         return new CostCenter(companyId, code, name);
     }
 
     public void UpdateName(string name)
     {
-        Name = ValidateRequiredText(name, nameof(Name), 120);
+        Name = Guard.ValidateRequiredText(name, 120, nameof(Name));
     }
 
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
 }

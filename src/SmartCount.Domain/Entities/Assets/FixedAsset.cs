@@ -68,8 +68,8 @@ public class FixedAsset : AuditableEntity
             acquisitionDate,
             nameof(acquisitionDate));
 
-        code = ValidateRequiredText(code, nameof(Code), 9);
-        name = ValidateRequiredText(name, nameof(Name), 120);
+        code = Guard.ValidateCode(code, 9, nameof(Code));
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
 
         return new FixedAsset(acquisitionCost,acquisitionDate,assetCategoryId,code,companyId,name,salvageValue);
     }
@@ -78,7 +78,7 @@ public class FixedAsset : AuditableEntity
     {
         EnsureActive();
 
-        Name = ValidateRequiredText(name, nameof(Name), 120);
+        Name = Guard.ValidateRequiredText(name, 120, nameof(Name));
     }
 
     public void Dispose()
@@ -104,14 +104,4 @@ public class FixedAsset : AuditableEntity
         }
     }
 
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
 }

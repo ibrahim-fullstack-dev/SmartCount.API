@@ -37,24 +37,15 @@ public class Budget : AuditableEntity
         Guard.AgainstInvalidId(companyId, nameof(companyId));
         Guard.AgainstInvalidId(fiscalYearId, nameof(fiscalYearId));
 
-        name = ValidateName(name);
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
 
         return new Budget(companyId, fiscalYearId, name);
     }
 
     public void UpdateName(string name)
     {
-        Name = ValidateName(name);
+        Name = Guard.ValidateRequiredText(name, 120, nameof(name));
+
     }
 
-    private static string ValidateName(string name)
-    {
-        Guard.AgainstNullOrWhiteSpace(name, nameof(Name));
-
-        name = name.Trim();
-
-        Guard.AgainstMaxLength(name, 120, nameof(Name));
-
-        return name;
-    }
 }

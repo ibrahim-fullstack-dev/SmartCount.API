@@ -30,11 +30,11 @@ public class Company : AuditableEntity
         TenantId = tenantId;
         DefaultCurrencyId = defaultCurrencyId;
 
-        Name = ValidateRequiredText(name, nameof(Name), 80);
+        Name = Guard.ValidateRequiredText(name, 80,nameof(Name));
 
-        Address = ValidateOptionalText(address, nameof(Address), 250);
-        RegistrationNumber = ValidateOptionalText(registrationNumber, nameof(RegistrationNumber), 36);
-        TaxNumber = ValidateOptionalText(taxNumber, nameof(TaxNumber), 36);
+        Address = Guard.ValidateRequiredText(address, 250,nameof(Address));
+        RegistrationNumber = Guard.ValidateRequiredText(registrationNumber, 36, nameof(RegistrationNumber));
+        TaxNumber = Guard.ValidateRequiredText(taxNumber, 36, nameof(TaxNumber));
 
         IsActive = true;
     }
@@ -47,11 +47,11 @@ public class Company : AuditableEntity
 
     public void UpdateDetails(string name,string? address,string? registrationNumber,string? taxNumber)
     {
-        Name = ValidateRequiredText(name, nameof(Name), 80);
+        Name = Guard.ValidateRequiredText(name, 80, nameof(Name));
 
-        Address = ValidateOptionalText(address, nameof(Address), 250);
-        RegistrationNumber = ValidateOptionalText(registrationNumber, nameof(RegistrationNumber), 36);
-        TaxNumber = ValidateOptionalText(taxNumber, nameof(TaxNumber), 36);
+        Address = Guard.ValidateOptionalText(address, 250, nameof(Address));
+        RegistrationNumber = Guard.ValidateOptionalText(registrationNumber, 36, nameof(RegistrationNumber));
+        TaxNumber = Guard.ValidateOptionalText(taxNumber, 36, nameof(TaxNumber));
     }
 
     public void ChangeDefaultCurrency(int currencyId)
@@ -65,26 +65,4 @@ public class Company : AuditableEntity
 
     public void Deactivate() => IsActive = false;
 
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
-    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return null;
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
 }

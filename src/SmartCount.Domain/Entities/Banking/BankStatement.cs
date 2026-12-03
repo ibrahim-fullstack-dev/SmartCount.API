@@ -32,24 +32,11 @@ public class BankStatement : AuditableEntity
     {
         Guard.AgainstInvalidId(bankAccountId, nameof(bankAccountId));
 
-        statementNumber = ValidateStatementNumber(statementNumber);
+        statementNumber = Guard.ValidateRequiredText(statementNumber, 36, nameof(statementNumber));
 
         Guard.AgainstInvalidDateRange(startDate,endDate,nameof(StartDate),nameof(EndDate));
 
         return new BankStatement(bankAccountId,openingBalance,closingBalance,startDate.Date,endDate.Date,statementNumber);
-    }
-
-    private static string ValidateStatementNumber(string statementNumber)
-    {
-        Guard.AgainstNullOrWhiteSpace(
-            statementNumber, nameof(StatementNumber));
-
-        statementNumber = statementNumber.Trim();
-
-        Guard.AgainstMaxLength(
-            statementNumber, 36, nameof(StatementNumber));
-
-        return statementNumber;
     }
 
 }

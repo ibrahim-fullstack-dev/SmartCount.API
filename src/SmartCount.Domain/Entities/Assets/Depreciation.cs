@@ -40,6 +40,6 @@ public class Depreciation : AuditableEntity
         Guard.AgainstPositiveNumber(
             amount, nameof(amount));
 
-        return new Depreciation(fixedAssetId,journalEntryId,depreciationDate,amount);
+        return new Depreciation(fixedAssetId, journalEntryId, depreciationDate, amount);
     }
 }

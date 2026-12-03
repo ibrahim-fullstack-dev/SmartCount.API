@@ -52,10 +52,10 @@ public class ClientPayment : AuditableEntity
             amount,
             nameof(amount));
 
-        referenceNumber = ValidateOptionalText(
+        referenceNumber = Guard.ValidateOptionalText(
             referenceNumber,
-            nameof(ReferenceNumber),
-            36);
+            36,
+            nameof(ReferenceNumber));
 
         return new ClientPayment(accountingPeriodId,clientId,paymentDate,amount,referenceNumber);
     }
@@ -70,25 +70,14 @@ public class ClientPayment : AuditableEntity
             amount,
             nameof(amount));
 
-        referenceNumber = ValidateOptionalText(
+        referenceNumber = Guard.ValidateOptionalText(
             referenceNumber,
-            nameof(ReferenceNumber),
-            36);
+            36,
+            nameof(ReferenceNumber));
 
         PaymentDate = paymentDate.Date;
         Amount = amount;
         ReferenceNumber = referenceNumber;
     }
 
-    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return null;
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
 }

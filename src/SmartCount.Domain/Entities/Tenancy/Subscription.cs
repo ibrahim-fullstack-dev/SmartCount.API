@@ -37,7 +37,7 @@ public class Subscription
     {
     }
 
-    private Subscription(int tenantId,int planId,int currencyId,decimal price,BillingCycle billingCycle,DateTime startDate,DateTime currentPeriodStart,DateTime currentPeriodEnd,DateTime? trialEndsOn)
+    private Subscription(int tenantId, int planId, int currencyId, decimal price, BillingCycle billingCycle, DateTime startDate, DateTime currentPeriodStart, DateTime currentPeriodEnd, DateTime? trialEndsOn)
     {
         TenantId = tenantId;
         PlanId = planId;
@@ -57,11 +57,11 @@ public class Subscription
         CancelAtPeriodEnd = false;
     }
 
-    public static Subscription Create(int tenantId,int planId,int currencyId,decimal price,BillingCycle billingCycle,DateTime startDate,DateTime currentPeriodStart,DateTime currentPeriodEnd,DateTime? trialEndsOn = null)
+    public static Subscription Create(int tenantId, int planId, int currencyId, decimal price, BillingCycle billingCycle, DateTime startDate, DateTime currentPeriodStart, DateTime currentPeriodEnd, DateTime? trialEndsOn = null)
     {
-        Validate(tenantId,planId,currencyId,price,billingCycle,startDate,currentPeriodStart,currentPeriodEnd,trialEndsOn);
+        Validate(tenantId, planId, currencyId, price, billingCycle, startDate, currentPeriodStart, currentPeriodEnd, trialEndsOn);
 
-        return new Subscription(tenantId,planId,currencyId,price,billingCycle,startDate,currentPeriodStart,currentPeriodEnd,trialEndsOn);
+        return new Subscription(tenantId, planId, currencyId, price, billingCycle, startDate, currentPeriodStart, currentPeriodEnd, trialEndsOn);
     }
 
     public void RequestCancellation()
@@ -140,7 +140,7 @@ public class Subscription
         Status = SubscriptionStatus.Active;
     }
 
-    public void RenewPeriod(DateTime periodStart,DateTime periodEnd)
+    public void RenewPeriod(DateTime periodStart, DateTime periodEnd)
     {
         if (Status is SubscriptionStatus.Cancelled
             or SubscriptionStatus.Expired)
@@ -196,38 +196,47 @@ public class Subscription
         Guard.AgainstNegativeNumber(price, nameof(price));
 
         if (!Enum.IsDefined(billingCycle))
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(billingCycle));
-        }
+            throw new ArgumentOutOfRangeException(nameof(billingCycle));
 
-        if (startDate == default)
-        {
-            throw new ArgumentException(
-                "Start date is required.",
-                nameof(startDate));
-        }
+        Guard.AgainstDefaultDate(startDate, nameof(startDate));
 
-        if (currentPeriodStart < startDate)
-        {
+        Guard.AgainstInvalidDateRange(
+            startDate,
+            currentPeriodStart,
+            nameof(startDate),
+            nameof(currentPeriodStart));
+
+        Guard.AgainstInvalidDateRange(
+            currentPeriodStart,
+            currentPeriodEnd,
+            nameof(currentPeriodStart),
+            nameof(currentPeriodEnd));
+
+        if (currentPeriodStart.Date != startDate.Date)
             throw new ArgumentException(
-                "Current period cannot start before subscription start.",
+                "Current period must start on the subscription start date.",
                 nameof(currentPeriodStart));
-        }
 
-        if (currentPeriodEnd <= currentPeriodStart)
-        {
+        if (currentPeriodEnd.Date == currentPeriodStart.Date)
             throw new ArgumentException(
                 "Current period end must be after its start.",
                 nameof(currentPeriodEnd));
-        }
 
-        if (trialEndsOn.HasValue &&
-            trialEndsOn.Value <= startDate)
+        if (trialEndsOn.HasValue)
         {
-            throw new ArgumentException(
-                "Trial end must be after subscription start.",
+            Guard.AgainstDefaultDate(
+                trialEndsOn.Value,
                 nameof(trialEndsOn));
+
+            if (trialEndsOn.Value.Date <= startDate.Date)
+                throw new ArgumentException(
+                    "Trial end must be after subscription start.",
+                    nameof(trialEndsOn));
+
+            if (trialEndsOn.Value.Date > currentPeriodEnd.Date)
+                throw new ArgumentException(
+                    "Trial end cannot be after the current period end.",
+                    nameof(trialEndsOn));
         }
     }
 }

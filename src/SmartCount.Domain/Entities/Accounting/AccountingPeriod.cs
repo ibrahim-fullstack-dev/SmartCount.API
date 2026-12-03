@@ -35,12 +35,7 @@ public class AccountingPeriod : AuditableEntity
     {
         Guard.AgainstInvalidId(fiscalYearId, nameof(fiscalYearId));
 
-        if (periodNumber <= 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(periodNumber),
-                "Period number must be greater than zero.");
-        }
+        Guard.AgainstPositiveNumber(periodNumber, nameof(periodNumber));
 
         Guard.AgainstInvalidDateRange(
             startDate,

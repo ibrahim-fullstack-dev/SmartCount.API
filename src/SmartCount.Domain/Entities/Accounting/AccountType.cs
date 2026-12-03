@@ -55,8 +55,8 @@ public class AccountType : AuditableEntity
     {
         EnsureCustom();
 
-        NameAr = ValidateRequiredText(nameAr, nameof(NameAr), 120);
-        NameEn = ValidateRequiredText(nameEn, nameof(NameEn), 120);
+        NameAr = Guard.ValidateRequiredText(nameAr, 120, nameof(NameAr));
+        NameEn = Guard.ValidateRequiredText(nameEn, 120, nameof(NameEn));
     }
 
     public void ChangeClassification(NormalBalance normalBalance,FinancialStatement financialStatement)
@@ -81,9 +81,9 @@ public class AccountType : AuditableEntity
 
     private static AccountType Create(int? companyId,string code,string nameAr,string nameEn,NormalBalance normalBalance,FinancialStatement financialStatement,bool isSystem)
     {
-        code = ValidateCode(code);
-        nameAr = ValidateRequiredText(nameAr, nameof(NameAr), 120);
-        nameEn = ValidateRequiredText(nameEn, nameof(NameEn), 120);
+        code = Guard.ValidateCode(code, 9, nameof(Code));
+        nameAr = Guard.ValidateRequiredText(nameAr, 120, nameof(NameAr));
+        nameEn = Guard.ValidateRequiredText(nameEn, 120, nameof(NameEn));
         normalBalance = ValidateNormalBalance(normalBalance);
         financialStatement = ValidateFinancialStatement(financialStatement);
 
@@ -97,38 +97,6 @@ public class AccountType : AuditableEntity
             throw new InvalidOperationException(
                 "System account types cannot be modified.");
         }
-    }
-
-    private static string ValidateCode(string code)
-    {
-        Guard.AgainstNullOrWhiteSpace(code, nameof(Code));
-
-        code = code.Trim().ToUpperInvariant();
-
-        Guard.AgainstMaxLength(code, 36, nameof(Code));
-
-        if (code.Any(c =>
-            !((c >= 'A' && c <= 'Z')
-              || (c >= '0' && c <= '9')
-              || c == '_')))
-        {
-            throw new ArgumentException(
-                "Account type code contains invalid characters.",
-                nameof(Code));
-        }
-
-        return code;
-    }
-
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
     }
 
     private static NormalBalance ValidateNormalBalance(NormalBalance normalBalance)

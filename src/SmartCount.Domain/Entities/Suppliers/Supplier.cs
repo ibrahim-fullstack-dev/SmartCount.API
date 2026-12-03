@@ -63,9 +63,11 @@ public class Supplier : AuditableEntity
         Address = Guard.ValidateOptionalText(
             address, 500, nameof(Address));
 
-       Guard.AgainstInvalidEmail(email, nameof(email));
+        Email = Guard.ValidateRequiredText(
+            email, 120, nameof(Name));
 
-        Email = email;
+        Guard.AgainstInvalidEmail(Email, nameof(email));
+
 
        Phone = Guard.ValidateOptionalText(
             phone, 24, nameof(Phone));

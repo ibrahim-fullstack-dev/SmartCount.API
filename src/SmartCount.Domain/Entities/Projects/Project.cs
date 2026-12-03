@@ -35,7 +35,7 @@ public class Project : AuditableEntity
     {
         Guard.AgainstInvalidId(companyId, nameof(companyId));
 
-        code = Guard.ValidateRequiredText(
+        code = Guard.ValidateCode(
             code, 9, nameof(Code));
 
         name = Guard.ValidateRequiredText(

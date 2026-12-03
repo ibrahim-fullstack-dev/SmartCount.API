@@ -39,17 +39,17 @@ public class Account : AuditableEntity
         Guard.AgainstInvalidId(companyId, nameof(companyId));
         Guard.AgainstInvalidId(accountGroupId, nameof(accountGroupId));
 
-        code = ValidateRequiredText(code, nameof(Code), 36);
-        name = ValidateRequiredText(name, nameof(Name), 120);
-        description = ValidateOptionalText(description, nameof(Description), 500);
+        code = Guard.ValidateCode(code,  36, nameof(Code));
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
+        description = Guard.ValidateOptionalText(description, 500, nameof(Description));
 
-        return new Account(companyId,accountGroupId,code,name,description);
+        return new Account(companyId, accountGroupId, code, name, description);
     }
 
     public void UpdateDetails(string name, string? description)
     {
-        Name = ValidateRequiredText(name, nameof(Name), 120);
-        Description = ValidateOptionalText(description, nameof(Description), 500);
+        Name = Guard.ValidateRequiredText(name, 120, nameof(Name));
+        Description = Guard.ValidateOptionalText(description, 500, nameof(Description));
     }
 
     public void Activate()
@@ -62,26 +62,4 @@ public class Account : AuditableEntity
         IsActive = false;
     }
 
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
-    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return null;
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
 }

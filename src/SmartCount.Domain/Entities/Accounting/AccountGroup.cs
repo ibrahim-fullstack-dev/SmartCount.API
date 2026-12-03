@@ -41,8 +41,8 @@ public class AccountGroup : AuditableEntity
                 nameof(parentGroupId));
         }
 
-        code = ValidateRequiredText(code, nameof(Code), 36);
-        name = ValidateRequiredText(name, nameof(Name), 120);
+        code = Guard.ValidateCode(code, 36, nameof(Code));
+        name = Guard.ValidateRequiredText(name, 120, nameof(Name));
 
         return new AccountGroup( companyId, accountTypeId, parentGroupId, code, name);
     }
@@ -60,17 +60,7 @@ public class AccountGroup : AuditableEntity
 
         AccountTypeId = accountTypeId;
         ParentGroupId = parentGroupId;
-        Name = ValidateRequiredText(name, nameof(Name), 120);
+        Name = Guard.ValidateRequiredText(name, 120, nameof(Name));
     }
 
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
 }

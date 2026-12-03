@@ -36,28 +36,30 @@ public class BankStatementLine : AuditableEntity
 
         Guard.AgainstZero(amount, nameof(amount));
 
-        description = ValidateOptionalText(
-            description, nameof(Description), 500);
+        description = Guard.ValidateOptionalText(
+            description, 500, nameof(Description));
 
-        referenceNumber = ValidateOptionalText(
-            referenceNumber, nameof(ReferenceNumber), 36);
+        referenceNumber = Guard.ValidateOptionalText(
+            referenceNumber,36, nameof(ReferenceNumber));
 
-        ValidateDates(transactionDate, valueDate);
+        Guard.AgainstDefaultDate(transactionDate, nameof(transactionDate));
+        Guard.AgainstDefaultDate(valueDate, nameof(valueDate));
 
-        return new BankStatementLine(bankStatementId,amount,description,referenceNumber,transactionDate,valueDate);
+        return new BankStatementLine(bankStatementId, amount, description, referenceNumber, transactionDate, valueDate);
     }
 
     public void Update(decimal amount,string? description,string? referenceNumber,DateTime transactionDate,DateTime valueDate)
     {
         Guard.AgainstZero(amount, nameof(amount));
 
-        description = ValidateOptionalText(
-            description, nameof(Description), 500);
+        description = Guard.ValidateOptionalText(
+            description, 500, nameof(Description));
 
-        referenceNumber = ValidateOptionalText(
-            referenceNumber, nameof(ReferenceNumber), 36);
+        referenceNumber = Guard.ValidateOptionalText(
+            referenceNumber, 36, nameof(ReferenceNumber));
 
-        ValidateDates(transactionDate, valueDate);
+        Guard.AgainstDefaultDate(transactionDate, nameof(transactionDate));
+        Guard.AgainstDefaultDate(valueDate, nameof(valueDate));
 
         Amount = amount;
         Description = description;
@@ -66,24 +68,4 @@ public class BankStatementLine : AuditableEntity
         ValueDate = valueDate;
     }
 
-    private static string? ValidateOptionalText(string? value,string propertyName,int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return null;
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
-    private static void ValidateDates(DateTime transactionDate,DateTime valueDate)
-    {
-        Guard.AgainstDefaultDate(
-            transactionDate, nameof(TransactionDate));
-
-        Guard.AgainstDefaultDate(
-            valueDate, nameof(ValueDate));
-    }
 }

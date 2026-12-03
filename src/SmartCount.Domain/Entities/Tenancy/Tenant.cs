@@ -1,5 +1,6 @@
-﻿using SmartCount.Domain.Common.Entities;
+﻿
 using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.Tenancy;
 
@@ -16,32 +17,30 @@ public class Tenant : AuditableEntity
 
     private Tenant(string code, string name, string domain)
     {
-        Code = ValidateCode(code);
-        Name = ValidateName(name);
+        Code = Guard.ValidateCode(code, 36, nameof(Code));
+        Name = Guard.ValidateRequiredText(name, 120, nameof(Name));
         Domain = NormalizeDomain(domain);
 
         IsActive = true;
         IsSuspended = false;
     }
 
-    public static Tenant Create(string code,string name,string domain)
+    public static Tenant Create(string code, string name, string domain)
     {
         return new Tenant(code, name, domain);
     }
 
     public void UpdateDetails(string name, string domain)
     {
-        name = ValidateName(name);
-        domain = NormalizeDomain(domain);
-
-        Name = name;
-        Domain = domain;
+        Name = Guard.ValidateRequiredText(name, 120, nameof(Name));
+        Domain = NormalizeDomain(domain);
     }
 
     public void Activate()
     {
         if (IsActive)
-            throw new InvalidOperationException("Tenant is already active.");
+            throw new InvalidOperationException(
+                "Tenant is already active.");
 
         IsActive = true;
     }
@@ -49,7 +48,8 @@ public class Tenant : AuditableEntity
     public void Deactivate()
     {
         if (!IsActive)
-            throw new InvalidOperationException("Tenant is already inactive.");
+            throw new InvalidOperationException(
+                "Tenant is already inactive.");
 
         IsActive = false;
         IsSuspended = false;
@@ -81,34 +81,12 @@ public class Tenant : AuditableEntity
         IsSuspended = false;
     }
 
-    private static string ValidateCode(string code)
-    {
-        return ValidateRequiredText(code, nameof(Code), 36);
-    }
-
-    private static string ValidateName(string name)
-    {
-        return ValidateRequiredText(name, nameof(Name), 120);
-    }
-
-    private static string ValidateRequiredText(string value,string propertyName,int maxLength)
-    {
-        Guard.AgainstNullOrWhiteSpace(value, propertyName);
-
-        value = value.Trim();
-
-        Guard.AgainstMaxLength(value, maxLength, propertyName);
-
-        return value;
-    }
-
     private static string NormalizeDomain(string domain)
     {
-        Guard.AgainstNullOrWhiteSpace(domain, nameof(Domain));
+        domain = Guard.ValidateRequiredText(
+            domain, 255, nameof(Domain));
 
-        domain = domain.Trim().ToLowerInvariant();
-
-        Guard.AgainstMaxLength(domain, 255, nameof(Domain));
+        domain = domain.ToLowerInvariant();
 
         if (Uri.CheckHostName(domain) != UriHostNameType.Dns)
         {
