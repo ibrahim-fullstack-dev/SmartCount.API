@@ -282,27 +282,24 @@ CREATE INDEX [IX_plan_features_feature_id]
 -- 7. SUBSCRIPTIONS
 -- =====================================================
 
+
 CREATE TABLE [subscriptions]
 (
     [id] int IDENTITY(1,1) NOT NULL,
 
-    -- Subscription Relationships
     [tenant_id] int NOT NULL,
     [plan_id] int NOT NULL,
     [currency_id] int NOT NULL,
 
-    -- Subscription Details
     [status] nvarchar(12) NOT NULL,
-    [price] decimal(18,2) NOT NULL,
+    [price] decimal(18,4) NOT NULL,
     [billing_cycle] nvarchar(10) NOT NULL,
 
-    -- Subscription Dates
     [start_date] datetime2 NOT NULL,
     [current_period_start] datetime2 NOT NULL,
     [current_period_end] datetime2 NOT NULL,
     [trial_ends_on] datetime2 NULL,
 
-    -- Cancellation
     [cancel_at_period_end] bit NOT NULL DEFAULT 0,
     [cancelled_on] datetime2 NULL,
 
@@ -323,13 +320,7 @@ CREATE TABLE [subscriptions]
 
     CONSTRAINT [CK_subscriptions_status]
         CHECK ([status] IN
-        (
-            'Trialing',
-            'Active',
-            'PastDue',
-            'Cancelled',
-            'Expired'
-        )),
+        ('Trialing', 'Active', 'PastDue', 'Cancelled', 'Expired')),
 
     CONSTRAINT [CK_subscriptions_billing_cycle]
         CHECK ([billing_cycle] IN ('Monthly', 'Yearly')),
@@ -366,22 +357,10 @@ CREATE TABLE [subscriptions]
 CREATE INDEX [IX_subscriptions_tenant_id]
     ON [subscriptions]([tenant_id]);
 
-CREATE INDEX [IX_subscriptions_plan_id]
-    ON [subscriptions]([plan_id]);
-
-CREATE INDEX [IX_subscriptions_currency_id]
-    ON [subscriptions]([currency_id]);
-
-CREATE INDEX [IX_subscriptions_current_period_end]
-    ON [subscriptions]([current_period_end]);
-
--- Only one current subscription per tenant.
--- Historical Cancelled and Expired subscriptions are allowed.
-
 CREATE UNIQUE INDEX [UX_subscriptions_tenant_current]
     ON [subscriptions]([tenant_id])
-    WHERE [status] <> 'Cancelled'
-      AND [status] <> 'Expired';
+    WHERE [status] NOT IN ('Cancelled', 'Expired');
+
 
 
 -- =====================================================
