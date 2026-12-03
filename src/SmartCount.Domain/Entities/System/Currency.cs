@@ -12,6 +12,8 @@ public class Currency
     public byte DecimalPlaces { get; private set; }
     public bool IsActive { get; private set; }
 
+    public bool IsSystem { get; private set; }
+
     private Currency() { }
 
     private Currency(string code,string nameAr,string nameEn,string? symbol,byte decimalPlaces)
