@@ -118,15 +118,19 @@ CREATE TABLE [companies]
     [registration_number] nvarchar(36) NULL,
     [tax_number] nvarchar(36) NULL,
 
-    [is_active] bit NOT NULL DEFAULT 1,
+    [is_active] bit NOT NULL
+        CONSTRAINT [DF_companies_is_active] DEFAULT 1,
 
     -- BaseEntity Properties
-    [is_deleted] bit NOT NULL DEFAULT 0,
+    [is_deleted] bit NOT NULL
+        CONSTRAINT [DF_companies_is_deleted] DEFAULT 0,
+
     [row_version] rowversion NOT NULL,
 
     -- AuditableEntity Properties
     [created_by_id] int NULL,
-    [created_on] datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    [created_on] datetime2 NOT NULL
+        CONSTRAINT [DF_companies_created_on] DEFAULT SYSUTCDATETIME(),
 
     [updated_by_id] int NULL,
     [updated_on] datetime2 NULL,
@@ -139,11 +143,13 @@ CREATE TABLE [companies]
 
     CONSTRAINT [FK_companies_tenants]
         FOREIGN KEY ([tenant_id])
-        REFERENCES [tenants]([id]),
+        REFERENCES [tenants]([id])
+        ON DELETE NO ACTION,
 
     CONSTRAINT [FK_companies_currencies]
         FOREIGN KEY ([default_currency_id])
-        REFERENCES [currencies]([id]),
+        REFERENCES [currencies]([id])
+        ON DELETE NO ACTION,
 
     CONSTRAINT [CK_companies_name]
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0)
@@ -151,10 +157,6 @@ CREATE TABLE [companies]
 
 CREATE INDEX [IX_companies_tenant_id]
     ON [companies]([tenant_id]);
-
-CREATE INDEX [IX_companies_default_currency_id]
-    ON [companies]([default_currency_id]);
-
 
 -- =====================================================
 -- 4. FEATURES
