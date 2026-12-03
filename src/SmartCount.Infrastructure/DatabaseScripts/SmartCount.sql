@@ -179,7 +179,11 @@ CREATE TABLE [features]
         UNIQUE ([code]),
 
     CONSTRAINT [CK_features_code]
-        CHECK (LEN(LTRIM(RTRIM([code]))) > 0),
+        CHECK (
+        LEN(LTRIM(RTRIM([code]))) > 0
+        AND [code] = UPPER([code])
+        AND [code] NOT LIKE '%[^A-Z0-9_]%'
+    ),
 
     CONSTRAINT [CK_features_name]
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0)

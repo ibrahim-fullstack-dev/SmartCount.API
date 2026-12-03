@@ -9,32 +9,48 @@ public class FeatureConfiguration : IEntityTypeConfiguration<Feature>
 {
     public void Configure(EntityTypeBuilder<Feature> builder)
     {
-        // Table
-        builder.ToTable("features");
+        builder.ToTable("features", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_features_code",
+                """
+                LEN(LTRIM(RTRIM([code]))) > 0
+                AND [code] = UPPER([code])
+                AND [code] NOT LIKE '%[^A-Z0-9_]%'
+                """);
+
+            table.HasCheckConstraint(
+                "CK_features_name",
+                "LEN(LTRIM(RTRIM([name]))) > 0");
+        });
 
         // Primary Key
-        builder.HasKey(f => f.Id);
-
-        builder.Property(f => f.Id)
-            .UseIdentityColumn();
+        builder.HasKey(x => x.Id)
+            .HasName("PK_features");
 
         // Properties
-        builder.Property(f => f.Code)
+        builder.Property(x => x.Code)
+            .HasColumnName("code")
             .HasMaxLength(50)
             .IsRequired();
 
-        builder.Property(f => f.Name)
+        builder.Property(x => x.Name)
+            .HasColumnName("name")
             .HasMaxLength(120)
             .IsRequired();
 
-        builder.Property(f => f.Description)
-            .HasMaxLength(500);
+        builder.Property(x => x.Description)
+            .HasColumnName("description")
+            .HasMaxLength(500)
+            .IsRequired(false);
 
-        builder.Property(f => f.IsActive)
-            .HasDefaultValue(true);
+        builder.Property(x => x.IsActive)
+            .HasColumnName("is_active")
+            .HasDefaultValue(true)
+            .IsRequired();
 
-        // Unique Index
-        builder.HasIndex(f => f.Code)
+        // Indexes
+        builder.HasIndex(x => x.Code)
             .IsUnique()
             .HasDatabaseName("UQ_features_code");
     }
