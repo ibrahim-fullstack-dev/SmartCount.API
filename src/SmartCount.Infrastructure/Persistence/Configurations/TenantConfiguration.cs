@@ -9,94 +9,96 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
 {
     public void Configure(EntityTypeBuilder<Tenant> builder)
     {
-        // Table
-        builder.ToTable("tenants");
+        builder.ToTable("tenants", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_tenants_code",
+                "LEN(LTRIM(RTRIM([code]))) > 0");
+
+            table.HasCheckConstraint(
+                "CK_tenants_name",
+                "LEN(LTRIM(RTRIM([name]))) > 0");
+
+            table.HasCheckConstraint(
+                "CK_tenants_domain",
+                "LEN(LTRIM(RTRIM([domain]))) > 0");
+
+            table.HasCheckConstraint(
+                "CK_tenants_suspension",
+                "[is_suspended] = 0 OR [is_active] = 1");
+        });
 
         // Primary Key
-        builder.HasKey(t => t.Id);
+        builder.HasKey(x => x.Id)
+            .HasName("PK_tenants");
 
-        builder.Property(t => t.Id)
-            .UseIdentityColumn();
-
-        // Tenant Properties
-        builder.Property(t => t.Code)
+        // Properties
+        builder.Property(x => x.Code)
             .HasColumnName("code")
             .HasMaxLength(36)
             .IsRequired();
 
-        builder.Property(t => t.Name)
+        builder.Property(x => x.Name)
             .HasColumnName("name")
             .HasMaxLength(120)
             .IsRequired();
 
-        builder.Property(t => t.Domain)
+        builder.Property(x => x.Domain)
             .HasColumnName("domain")
             .HasMaxLength(255)
             .IsRequired();
 
-        builder.Property(t => t.IsActive)
+        builder.Property(x => x.IsActive)
             .HasColumnName("is_active")
             .HasDefaultValue(true)
             .IsRequired();
 
-        builder.Property(t => t.IsSuspended)
+        builder.Property(x => x.IsSuspended)
             .HasColumnName("is_suspended")
             .HasDefaultValue(false)
             .IsRequired();
 
-        // BaseEntity Properties
-        builder.Property(t => t.IsDeleted)
+        // BaseEntity
+        builder.Property(x => x.IsDeleted)
             .HasColumnName("is_deleted")
             .HasDefaultValue(false)
             .IsRequired();
 
-        builder.Property(t => t.RowVersion)
+        builder.Property(x => x.RowVersion)
             .HasColumnName("row_version")
             .IsRowVersion();
 
-        // AuditableEntity Properties
-        builder.Property(t => t.CreatedById)
+        // AuditableEntity
+        builder.Property(x => x.CreatedById)
             .HasColumnName("created_by_id");
 
-        builder.Property(t => t.CreatedOn)
+        builder.Property(x => x.CreatedOn)
             .HasColumnName("created_on")
             .HasColumnType("datetime2")
             .HasDefaultValueSql("SYSUTCDATETIME()")
             .IsRequired();
 
-        builder.Property(t => t.UpdatedById)
+        builder.Property(x => x.UpdatedById)
             .HasColumnName("updated_by_id");
 
-        builder.Property(t => t.UpdatedOn)
+        builder.Property(x => x.UpdatedOn)
             .HasColumnName("updated_on")
             .HasColumnType("datetime2");
 
-        builder.Property(t => t.DeletedById)
+        builder.Property(x => x.DeletedById)
             .HasColumnName("deleted_by_id");
 
-        builder.Property(t => t.DeletedOn)
+        builder.Property(x => x.DeletedOn)
             .HasColumnName("deleted_on")
             .HasColumnType("datetime2");
 
-        // Indexes
-        builder.HasIndex(t => t.Code)
+        // Unique Indexes
+        builder.HasIndex(x => x.Code)
             .IsUnique()
-            .HasDatabaseName("UX_tenants_code");
+            .HasDatabaseName("UQ_tenants_code");
 
-        builder.HasIndex(t => t.Domain)
+        builder.HasIndex(x => x.Domain)
             .IsUnique()
-            .HasDatabaseName("UX_tenants_domain");
-
-        // Check Constraints
-        builder.ToTable(t =>
-        {
-            t.HasCheckConstraint(
-                "CK_tenants_code",
-                "LEN(LTRIM(RTRIM([code]))) > 0");
-
-            t.HasCheckConstraint(
-                "CK_tenants_name",
-                "LEN(LTRIM(RTRIM([name]))) > 0");
-        });
+            .HasDatabaseName("UQ_tenants_domain");
     }
 }
