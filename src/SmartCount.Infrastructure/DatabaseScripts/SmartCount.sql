@@ -63,6 +63,7 @@ CREATE TABLE [tenants]
 -- 2. CURRENCIES
 -- =====================================================
 
+
 CREATE TABLE [currencies]
 (
     [id] int IDENTITY(1,1) NOT NULL,
@@ -73,6 +74,7 @@ CREATE TABLE [currencies]
     [symbol] nvarchar(10) NULL,
 
     [decimal_places] tinyint NOT NULL DEFAULT 2,
+    [is_system] bit NOT NULL DEFAULT 0,
     [is_active] bit NOT NULL DEFAULT 1,
 
     CONSTRAINT [PK_currencies]
@@ -81,11 +83,14 @@ CREATE TABLE [currencies]
     CONSTRAINT [UQ_currencies_code]
         UNIQUE ([code]),
 
-   CONSTRAINT [CK_currencies_decimal_places]
-    CHECK ([decimal_places] BETWEEN 0 AND 4),
+    CONSTRAINT [CK_currencies_decimal_places]
+        CHECK ([decimal_places] BETWEEN 0 AND 4),
 
     CONSTRAINT [CK_currencies_code]
-        CHECK (LEN([code]) = 3),
+        CHECK (
+            LEN([code]) = 3
+            AND [code] NOT LIKE '%[^A-Z]%'
+        ),
 
     CONSTRAINT [CK_currencies_name_ar]
         CHECK (LEN(LTRIM(RTRIM([name_ar]))) > 0),
@@ -93,6 +98,7 @@ CREATE TABLE [currencies]
     CONSTRAINT [CK_currencies_name_en]
         CHECK (LEN(LTRIM(RTRIM([name_en]))) > 0)
 );
+
 
 
 -- =====================================================
