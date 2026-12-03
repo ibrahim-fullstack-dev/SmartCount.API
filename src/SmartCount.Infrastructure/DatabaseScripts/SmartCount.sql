@@ -194,6 +194,8 @@ CREATE TABLE [features]
 -- 5. PLANS
 -- =====================================================
 
+
+
 CREATE TABLE [plans]
 (
     [id] int IDENTITY(1,1) NOT NULL,
@@ -203,8 +205,8 @@ CREATE TABLE [plans]
     [name] nvarchar(120) NOT NULL,
     [description] nvarchar(500) NULL,
 
-    [monthly_price] decimal(18,2) NOT NULL,
-    [yearly_price] decimal(18,2) NOT NULL,
+    [monthly_price] decimal(18,4) NOT NULL,
+    [yearly_price] decimal(18,4) NOT NULL,
 
     [currency_id] int NOT NULL,
 
@@ -221,7 +223,11 @@ CREATE TABLE [plans]
         REFERENCES [currencies]([id]),
 
     CONSTRAINT [CK_plans_code]
-        CHECK (LEN(LTRIM(RTRIM([code]))) > 0),
+        CHECK (
+            LEN(LTRIM(RTRIM([code]))) > 0
+            AND [code] = UPPER([code])
+            AND [code] NOT LIKE '%[^A-Z0-9_]%'
+        ),
 
     CONSTRAINT [CK_plans_name]
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0),
@@ -235,7 +241,6 @@ CREATE TABLE [plans]
 
 CREATE INDEX [IX_plans_currency_id]
     ON [plans]([currency_id]);
-
 
 -- =====================================================
 -- 6. PLAN FEATURES

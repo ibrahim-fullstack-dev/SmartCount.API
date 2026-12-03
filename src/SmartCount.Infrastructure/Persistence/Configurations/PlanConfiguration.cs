@@ -1,8 +1,9 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using SmartCount.Domain.Entities.System;
 using SmartCount.Domain.Entities.Tenancy;
+using SmartCount.Domain.Entities.System;
+
 
 namespace SmartCount.Infrastructure.Persistence.Configurations;
 
@@ -10,70 +11,81 @@ public class PlanConfiguration : IEntityTypeConfiguration<Plan>
 {
     public void Configure(EntityTypeBuilder<Plan> builder)
     {
-        builder.ToTable("plans");
+        builder.ToTable("plans", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_plans_code",
+                """
+                LEN(LTRIM(RTRIM([code]))) > 0
+                AND [code] = UPPER([code])
+                AND [code] NOT LIKE '%[^A-Z0-9_]%'
+                """);
 
-        builder.HasKey(p => p.Id);
+            table.HasCheckConstraint(
+                "CK_plans_name",
+                "LEN(LTRIM(RTRIM([name]))) > 0");
 
-        builder.Property(p => p.Id)
-            .UseIdentityColumn();
+            table.HasCheckConstraint(
+                "CK_plans_monthly_price",
+                "[monthly_price] >= 0");
 
-        builder.Property(p => p.Code)
+            table.HasCheckConstraint(
+                "CK_plans_yearly_price",
+                "[yearly_price] >= 0");
+        });
+
+        // Primary Key
+        builder.HasKey(x => x.Id)
+            .HasName("PK_plans");
+
+        // Properties
+        builder.Property(x => x.Code)
             .HasColumnName("code")
             .HasMaxLength(36)
             .IsRequired();
 
-        builder.Property(p => p.Name)
+        builder.Property(x => x.Name)
             .HasColumnName("name")
             .HasMaxLength(120)
             .IsRequired();
 
-        builder.Property(p => p.Description)
+        builder.Property(x => x.Description)
             .HasColumnName("description")
-            .HasMaxLength(500);
+            .HasMaxLength(500)
+            .IsRequired(false);
 
-        builder.Property(p => p.MonthlyPrice)
+        builder.Property(x => x.MonthlyPrice)
             .HasColumnName("monthly_price")
-            .HasPrecision(18, 2)
+            .HasPrecision(18, 4)
             .IsRequired();
 
-        builder.Property(p => p.YearlyPrice)
+        builder.Property(x => x.YearlyPrice)
             .HasColumnName("yearly_price")
-            .HasPrecision(18, 2)
+            .HasPrecision(18, 4)
             .IsRequired();
 
-        builder.Property(p => p.CurrencyId)
+        builder.Property(x => x.CurrencyId)
             .HasColumnName("currency_id")
             .IsRequired();
 
-        builder.Property(p => p.IsActive)
+        builder.Property(x => x.IsActive)
             .HasColumnName("is_active")
-            .HasDefaultValue(true);
+            .HasDefaultValue(true)
+            .IsRequired();
 
-        builder.HasIndex(p => p.Code)
+        // Relationships
+        builder.HasOne<Currency>()
+            .WithMany()
+            .HasForeignKey(x => x.CurrencyId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_plans_currencies");
+
+        // Indexes
+        builder.HasIndex(x => x.Code)
             .IsUnique()
             .HasDatabaseName("UQ_plans_code");
 
-        builder.HasIndex(p => p.CurrencyId)
+        builder.HasIndex(x => x.CurrencyId)
             .HasDatabaseName("IX_plans_currency_id");
-
-        builder.HasOne<Currency>()
-            .WithMany()
-            .HasForeignKey(p => p.CurrencyId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.ToTable(t =>
-        {
-            t.HasCheckConstraint(
-                "CK_plans_monthly_price",
-                "[monthly_price] >= 0");
-
-            t.HasCheckConstraint(
-                "CK_plans_yearly_price",
-                "[yearly_price] >= 0");
-
-            t.HasCheckConstraint(
-                "CK_plans_name",
-                "LEN(LTRIM(RTRIM([name]))) > 0");
-        });
     }
 }
