@@ -387,8 +387,9 @@ CREATE TABLE [company_currencies]
 CREATE INDEX [IX_company_currencies_currency_id]
     ON [company_currencies]([currency_id]);
 
-CREATE TABLE [account_types] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [account_types]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
     [company_id] int NULL,
 
     [code] nvarchar(20) NOT NULL,
@@ -400,20 +401,47 @@ CREATE TABLE [account_types] (
     [is_system] bit NOT NULL DEFAULT 0,
     [is_active] bit NOT NULL DEFAULT 1,
 
-    -- Foreign Keys
-    CONSTRAINT FK_account_types_companies
+    CONSTRAINT [PK_account_types]
+        PRIMARY KEY ([id]),
+
+    CONSTRAINT [FK_account_types_companies]
         FOREIGN KEY ([company_id])
         REFERENCES [companies]([id]),
 
-    CONSTRAINT UQ_account_type_code UNIQUE([code]),
+    CONSTRAINT [CK_account_types_code]
+        CHECK (
+            LEN(LTRIM(RTRIM([code]))) > 0
+            AND [code] = UPPER([code])
+            AND [code] NOT LIKE '%[^A-Z0-9_]%'
+        ),
 
-    CONSTRAINT CK_account_types_normal_balance
-    CHECK (normal_balance IN ('Debit', 'Credit')),
+    CONSTRAINT [CK_account_types_name_ar]
+        CHECK (LEN(LTRIM(RTRIM([name_ar]))) > 0),
 
-    CONSTRAINT CK_account_types_financial_statement
-    CHECK (financial_statement IN ('BalanceSheet', 'IncomeStatement'))
+    CONSTRAINT [CK_account_types_name_en]
+        CHECK (LEN(LTRIM(RTRIM([name_en]))) > 0),
 
+    CONSTRAINT [CK_account_types_normal_balance]
+        CHECK ([normal_balance] IN ('Debit', 'Credit')),
+
+    CONSTRAINT [CK_account_types_financial_statement]
+        CHECK ([financial_statement] IN ('BalanceSheet', 'IncomeStatement')),
+
+    CONSTRAINT [CK_account_types_system]
+        CHECK (
+            ([is_system] = 1 AND [company_id] IS NULL)
+            OR
+            ([is_system] = 0 AND [company_id] IS NOT NULL)
+        )
 );
+
+CREATE UNIQUE INDEX [UX_account_types_system_code]
+    ON [account_types]([code])
+    WHERE [company_id] IS NULL;
+
+CREATE UNIQUE INDEX [UX_account_types_company_code]
+    ON [account_types]([company_id], [code])
+    WHERE [company_id] IS NOT NULL;
 
 CREATE TABLE [account_groups] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
