@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SmartCount.Domain.Entities.System;
 using SmartCount.Domain.Entities.Tenancy;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations;
@@ -9,47 +10,54 @@ public class PlanFeatureConfiguration : IEntityTypeConfiguration<PlanFeature>
 {
     public void Configure(EntityTypeBuilder<PlanFeature> builder)
     {
-        builder.ToTable("plan_features");
+        builder.ToTable("plan_features", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_plan_features_limit",
+                "[limit_value] IS NULL OR [limit_value] >= 0");
+        });
 
         // Primary Key
-        builder.HasKey(pf => pf.Id);
-
-        builder.Property(pf => pf.Id)
-            .UseIdentityColumn();
+        builder.HasKey(x => x.Id)
+            .HasName("PK_plan_features");
 
         // Properties
-        builder.Property(pf => pf.PlanId)
+        builder.Property(x => x.PlanId)
+            .HasColumnName("plan_id")
             .IsRequired();
 
-        builder.Property(pf => pf.FeatureId)
+        builder.Property(x => x.FeatureId)
+            .HasColumnName("feature_id")
             .IsRequired();
 
-        builder.Property(pf => pf.IsEnabled)
+        builder.Property(x => x.IsEnabled)
+            .HasColumnName("is_enabled")
             .HasDefaultValue(true)
             .IsRequired();
 
-        builder.Property(pf => pf.LimitValue);
+        builder.Property(x => x.LimitValue)
+            .HasColumnName("limit_value")
+            .IsRequired(false);
 
-        // Plan Relationship
-        builder.HasOne(pf => pf.Plan)
+        // Relationships
+        builder.HasOne<Plan>()
             .WithMany()
-            .HasForeignKey(pf => pf.PlanId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .HasForeignKey(x => x.PlanId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_plan_features_plans");
 
-        // Feature Relationship
-        builder.HasOne(pf => pf.Feature)
+        builder.HasOne<Feature>()
             .WithMany()
-            .HasForeignKey(pf => pf.FeatureId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .HasForeignKey(x => x.FeatureId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_plan_features_features");
 
-        // Unique Index
-        builder.HasIndex(pf => new { pf.PlanId, pf.FeatureId })
+        // Indexes
+        builder.HasIndex(x => new { x.PlanId, x.FeatureId })
             .IsUnique()
             .HasDatabaseName("UQ_plan_features");
 
-        // Check Constraint
-        builder.ToTable(t => t.HasCheckConstraint(
-            "CK_plan_features_limit",
-            "[limit_value] IS NULL OR [limit_value] >= 0"));
+        builder.HasIndex(x => x.FeatureId)
+            .HasDatabaseName("IX_plan_features_feature_id");
     }
 }
