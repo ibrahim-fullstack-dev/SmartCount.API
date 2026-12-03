@@ -1,5 +1,4 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Tenancy;
 using SmartCount.Domain.Entities.System;
@@ -10,106 +9,136 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
 {
     public void Configure(EntityTypeBuilder<Subscription> builder)
     {
-        builder.ToTable("subscriptions");
+        builder.ToTable("subscriptions", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_subscriptions_status",
+                "[status] IN ('Trialing', 'Active', 'PastDue', 'Cancelled', 'Expired')");
+
+            table.HasCheckConstraint(
+                "CK_subscriptions_billing_cycle",
+                "[billing_cycle] IN ('Monthly', 'Yearly')");
+
+            table.HasCheckConstraint(
+                "CK_subscriptions_price",
+                "[price] >= 0");
+
+            table.HasCheckConstraint(
+                "CK_subscriptions_period_end",
+                "[current_period_end] > [current_period_start]");
+
+            table.HasCheckConstraint(
+                "CK_subscriptions_period_start",
+                "[current_period_start] >= [start_date]");
+
+            table.HasCheckConstraint(
+                "CK_subscriptions_trial_end",
+                "[trial_ends_on] IS NULL OR [trial_ends_on] > [start_date]");
+
+            table.HasCheckConstraint(
+                "CK_subscriptions_cancelled_on",
+                "([status] = 'Cancelled' AND [cancelled_on] IS NOT NULL) OR " +
+                "([status] <> 'Cancelled' AND [cancelled_on] IS NULL)");
+
+            table.HasCheckConstraint(
+                "CK_subscriptions_cancel_at_period_end",
+                "[cancel_at_period_end] = 0 OR [status] NOT IN ('Cancelled', 'Expired')");
+        });
 
         // Primary Key
-        builder.HasKey(s => s.Id);
-
-        builder.Property(s => s.Id)
-            .UseIdentityColumn();
+        builder.HasKey(x => x.Id)
+            .HasName("PK_subscriptions");
 
         // Relationships
-        builder.Property(s => s.TenantId)
+        builder.Property(x => x.TenantId)
+            .HasColumnName("tenant_id")
             .IsRequired();
 
-        builder.Property(s => s.PlanId)
+        builder.Property(x => x.PlanId)
+            .HasColumnName("plan_id")
             .IsRequired();
 
-        builder.Property(s => s.CurrencyId)
+        builder.Property(x => x.CurrencyId)
+            .HasColumnName("currency_id")
             .IsRequired();
 
-        builder.HasOne(s => s.Tenant)
+        builder.HasOne<Tenant>()
             .WithMany()
-            .HasForeignKey(s => s.TenantId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .HasForeignKey(x => x.TenantId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_subscriptions_tenants");
 
-        builder.HasOne(s => s.Plan)
+        builder.HasOne<Plan>()
             .WithMany()
-            .HasForeignKey(s => s.PlanId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .HasForeignKey(x => x.PlanId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_subscriptions_plans");
 
-        builder.HasOne(s => s.Currency)
+        builder.HasOne<Currency>()
             .WithMany()
-            .HasForeignKey(s => s.CurrencyId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .HasForeignKey(x => x.CurrencyId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_subscriptions_currencies");
 
-        // Subscription Details
-        builder.Property(s => s.Status)
+        // Status
+        builder.Property(x => x.Status)
+            .HasColumnName("status")
             .HasConversion<string>()
             .HasMaxLength(12)
             .IsRequired();
 
-        builder.Property(s => s.Price)
-            .HasPrecision(18, 2)
+        // Price
+        builder.Property(x => x.Price)
+            .HasColumnName("price")
+            .HasPrecision(18, 4)
             .IsRequired();
 
-        builder.Property(s => s.BillingCycle)
+        // Billing Cycle
+        builder.Property(x => x.BillingCycle)
+            .HasColumnName("billing_cycle")
             .HasConversion<string>()
             .HasMaxLength(10)
             .IsRequired();
 
-        // Subscription Dates
-        builder.Property(s => s.StartDate)
+        // Dates
+        builder.Property(x => x.StartDate)
+            .HasColumnName("start_date")
             .HasColumnType("datetime2")
             .IsRequired();
 
-        builder.Property(s => s.CurrentPeriodStart)
+        builder.Property(x => x.CurrentPeriodStart)
+            .HasColumnName("current_period_start")
             .HasColumnType("datetime2")
             .IsRequired();
 
-        builder.Property(s => s.CurrentPeriodEnd)
+        builder.Property(x => x.CurrentPeriodEnd)
+            .HasColumnName("current_period_end")
             .HasColumnType("datetime2")
             .IsRequired();
 
-        builder.Property(s => s.TrialEndsOn)
-            .HasColumnType("datetime2");
+        builder.Property(x => x.TrialEndsOn)
+            .HasColumnName("trial_ends_on")
+            .HasColumnType("datetime2")
+            .IsRequired(false);
 
         // Cancellation
-        builder.Property(s => s.CancelAtPeriodEnd)
+        builder.Property(x => x.CancelAtPeriodEnd)
+            .HasColumnName("cancel_at_period_end")
             .HasDefaultValue(false)
             .IsRequired();
 
-        builder.Property(s => s.CancelledOn)
-            .HasColumnType("datetime2");
+        builder.Property(x => x.CancelledOn)
+            .HasColumnName("cancelled_on")
+            .HasColumnType("datetime2")
+            .IsRequired(false);
 
         // Indexes
-        builder.HasIndex(s => s.TenantId)
+        builder.HasIndex(x => x.TenantId)
             .HasDatabaseName("IX_subscriptions_tenant_id");
 
-        builder.HasIndex(s => s.PlanId)
-            .HasDatabaseName("IX_subscriptions_plan_id");
-
-        builder.HasIndex(s => s.CurrentPeriodEnd)
-            .HasDatabaseName("IX_subscriptions_current_period_end");
-
-        // Check Constraints
-        builder.ToTable(t =>
-        {
-            t.HasCheckConstraint(
-                "CK_subscriptions_price",
-                "[price] >= 0");
-
-            t.HasCheckConstraint(
-                "CK_subscriptions_period",
-                "[current_period_end] > [current_period_start]");
-
-            t.HasCheckConstraint(
-                "CK_subscriptions_period_start",
-                "[current_period_start] >= [start_date]");
-
-            t.HasCheckConstraint(
-                "CK_subscriptions_trial_end",
-                "[trial_ends_on] IS NULL OR [trial_ends_on] > [start_date]");
-        });
+        builder.HasIndex(x => x.TenantId)
+            .IsUnique()
+            .HasFilter("[status] NOT IN ('Cancelled', 'Expired')")
+            .HasDatabaseName("UX_subscriptions_tenant_current");
     }
 }
