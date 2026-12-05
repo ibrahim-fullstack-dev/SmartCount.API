@@ -1194,24 +1194,28 @@ CREATE TABLE [invoices]
         ))
 );
 
-CREATE TABLE [invoice_lines] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+
+CREATE TABLE [invoice_lines]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [account_id] int NOT NULL,
     [invoice_id] int NOT NULL,
     [tax_rate_id] int NULL,
 
     [description] nvarchar(500) NOT NULL,
-    [quantity] decimal(14,4) NOT NULL,
-    [unit_price] decimal(14,4) NOT NULL,
+    [quantity] decimal(18,4) NOT NULL,
+    [unit_price] decimal(18,4) NOT NULL,
 
-    [amount] decimal(14,2) NOT NULL,
+    [amount] decimal(18,4) NOT NULL,
     [tax_rate_percent] decimal(7,4) NOT NULL DEFAULT 0,
-    [tax_amount] decimal(14,2) NOT NULL,
+    [tax_amount] decimal(18,4) NOT NULL,
 
+    -- BaseEntity
     [is_deleted] bit NOT NULL DEFAULT 0,
     [row_version] rowversion NOT NULL,
 
+    -- AuditableEntity
     [created_by_id] int NULL,
     [created_on] datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
     [updated_by_id] int NULL,
@@ -1219,14 +1223,25 @@ CREATE TABLE [invoice_lines] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_invoice_lines]
+        PRIMARY KEY ([id]),
+
+    -- Foreign Keys
     CONSTRAINT [FK_invoice_lines_invoices]
-        FOREIGN KEY ([invoice_id]) REFERENCES [invoices]([id]),
+        FOREIGN KEY ([invoice_id])
+        REFERENCES [invoices]([id]),
 
     CONSTRAINT [FK_invoice_lines_accounts]
-        FOREIGN KEY ([account_id]) REFERENCES [accounts]([id]),
+        FOREIGN KEY ([account_id])
+        REFERENCES [accounts]([id]),
 
     CONSTRAINT [FK_invoice_lines_tax_rates]
-        FOREIGN KEY ([tax_rate_id]) REFERENCES [tax_rates]([id]),
+        FOREIGN KEY ([tax_rate_id])
+        REFERENCES [tax_rates]([id]),
+
+    -- Check Constraints
+    CONSTRAINT [CK_invoice_lines_description]
+        CHECK (LEN(LTRIM(RTRIM([description]))) > 0),
 
     CONSTRAINT [CK_invoice_lines_quantity]
         CHECK ([quantity] > 0),
@@ -1244,6 +1259,8 @@ CREATE TABLE [invoice_lines] (
         CHECK ([tax_amount] >= 0)
 );
 
+CREATE INDEX [IX_invoice_lines_invoice_id]
+    ON [invoice_lines]([invoice_id]);
 
 CREATE TABLE [journals] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
