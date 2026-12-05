@@ -677,7 +677,9 @@ CREATE INDEX [IX_bank_accounts_currency_id]
 CREATE UNIQUE INDEX [UX_bank_accounts_account_id]
     ON [bank_accounts]([account_id]);
 
-CREATE TABLE [bank_statements] (
+
+CREATE TABLE [bank_statements]
+(
     [id] int IDENTITY(1,1) NOT NULL,
 
     -- Bank Statement Properties
@@ -687,8 +689,8 @@ CREATE TABLE [bank_statements] (
     [start_date] date NOT NULL,
     [end_date] date NOT NULL,
 
-    [opening_balance] decimal(14,2) NOT NULL,
-    [closing_balance] decimal(14,2) NOT NULL,
+    [opening_balance] decimal(18,4) NOT NULL,
+    [closing_balance] decimal(18,4) NOT NULL,
 
     -- BaseEntity Properties
     [is_deleted] bit NOT NULL DEFAULT 0,
@@ -704,16 +706,13 @@ CREATE TABLE [bank_statements] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
-    -- Primary Key
     CONSTRAINT [PK_bank_statements]
         PRIMARY KEY ([id]),
 
-    -- Foreign Key
     CONSTRAINT [FK_bank_statements_bank_accounts]
         FOREIGN KEY ([bank_account_id])
         REFERENCES [bank_accounts]([id]),
 
-    -- Check Constraints
     CONSTRAINT [CK_bank_statements_statement_number]
         CHECK (LEN(LTRIM(RTRIM([statement_number]))) > 0),
 
@@ -721,12 +720,8 @@ CREATE TABLE [bank_statements] (
         CHECK ([end_date] >= [start_date])
 );
 
-CREATE INDEX [IX_bank_statements_bank_account_id]
-    ON [bank_statements]([bank_account_id]);
-
 CREATE UNIQUE INDEX [UX_bank_statements_account_number]
     ON [bank_statements]([bank_account_id], [statement_number]);
-
 
 
 CREATE TABLE [bank_statement_lines] (
