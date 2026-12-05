@@ -4,7 +4,7 @@ using SmartCount.Domain.Entities.Assets;
 using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Organization;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Assets;
 
 public class AssetCategoryConfiguration : IEntityTypeConfiguration<AssetCategory>
 {

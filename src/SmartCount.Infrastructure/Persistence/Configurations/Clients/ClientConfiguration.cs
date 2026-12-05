@@ -1,38 +1,34 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using SmartCount.Domain.Entities.Supplier;
+using SmartCount.Domain.Entities.Clients;
 using SmartCount.Domain.Entities.Organization;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations.Supplier;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Clients;
 
-public class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
+public class ClientConfiguration : IEntityTypeConfiguration<Client>
 {
-    public void Configure(EntityTypeBuilder<Supplier> builder)
+    public void Configure(EntityTypeBuilder<Client> builder)
     {
-        builder.ToTable("suppliers", table =>
+        builder.ToTable("clients", table =>
         {
             table.HasCheckConstraint(
-                "CK_suppliers_name",
-                "LEN(LTRIM(RTRIM([name]))) > 0");
+                "CK_clients_name",
+                "LEN(TRIM([name])) > 0");
 
             table.HasCheckConstraint(
-                "CK_suppliers_email",
-                "[email] IS NULL OR LEN(LTRIM(RTRIM([email]))) > 0");
+                "CK_clients_email",
+                "[email] IS NULL OR LEN(TRIM([email])) > 0");
 
             table.HasCheckConstraint(
-                "CK_suppliers_phone",
-                "[phone] IS NULL OR LEN(LTRIM(RTRIM([phone]))) > 0");
+                "CK_clients_phone",
+                "[phone] IS NULL OR LEN(TRIM([phone])) > 0");
         });
 
         // Primary Key
-        builder.HasKey(x => x.Id)
-            .HasName("PK_suppliers");
+        builder.HasKey(x => x.Id);
 
         // Properties
-        builder.Property(x => x.Id)
-            .HasColumnName("id");
-
         builder.Property(x => x.CompanyId)
             .HasColumnName("company_id")
             .IsRequired();
@@ -58,12 +54,7 @@ public class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
             .HasColumnName("tax_number")
             .HasMaxLength(36);
 
-        builder.Property(x => x.IsActive)
-            .HasColumnName("is_active")
-            .HasDefaultValue(true)
-            .IsRequired();
-
-        // Base Entity Properties
+        // BaseEntity Properties
         builder.Property(x => x.IsDeleted)
             .HasColumnName("is_deleted")
             .HasDefaultValue(false)
@@ -73,7 +64,7 @@ public class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
             .HasColumnName("row_version")
             .IsRowVersion();
 
-        // Audit Properties
+        // AuditableEntity Properties
         builder.Property(x => x.CreatedById)
             .HasColumnName("created_by_id");
 
@@ -84,10 +75,7 @@ public class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
             .IsRequired();
 
         builder.Property(x => x.UpdatedById)
-            .HasColumnName("updated_by_id");
-
-        builder.Property(x => x.UpdatedOn)
-            .HasColumnName("updated_on")
+            .HasColumnName("updated_by_id")
             .HasColumnType("datetime2");
 
         builder.Property(x => x.DeletedById)
@@ -97,15 +85,14 @@ public class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
             .HasColumnName("deleted_on")
             .HasColumnType("datetime2");
 
-        // Relationships
+        // Relationship
         builder.HasOne<Company>()
             .WithMany()
             .HasForeignKey(x => x.CompanyId)
-            .OnDelete(DeleteBehavior.Restrict)
-            .HasConstraintName("FK_suppliers_companies");
+            .OnDelete(DeleteBehavior.Restrict);
 
-        // Indexes
+        // Index
         builder.HasIndex(x => x.CompanyId)
-            .HasDatabaseName("IX_suppliers_company_id");
+            .HasDatabaseName("IX_clients_company_id");
     }
 }

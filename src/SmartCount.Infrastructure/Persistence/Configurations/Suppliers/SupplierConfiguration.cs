@@ -1,37 +1,37 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using SmartCount.Domain.Entities.Accounting;
+using SmartCount.Domain.Entities.Suppliers;
 using SmartCount.Domain.Entities.Organization;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Suppliers;
 
-public class AccountConfiguration : IEntityTypeConfiguration<Account>
+public class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
 {
-    public void Configure(EntityTypeBuilder<Account> builder)
+    public void Configure(EntityTypeBuilder<Supplier> builder)
     {
-        builder.ToTable("accounts", table =>
+        builder.ToTable("suppliers", table =>
         {
             table.HasCheckConstraint(
-                "CK_accounts_name",
+                "CK_suppliers_name",
                 "LEN(LTRIM(RTRIM([name]))) > 0");
 
             table.HasCheckConstraint(
-                "CK_accounts_code",
-                """
-                LEN(LTRIM(RTRIM([code]))) > 0
-                AND [code] = UPPER([code])
-                AND [code] NOT LIKE '%[^A-Z0-9_]%'
-                """);
+                "CK_suppliers_email",
+                "[email] IS NULL OR LEN(LTRIM(RTRIM([email]))) > 0");
+
+            table.HasCheckConstraint(
+                "CK_suppliers_phone",
+                "[phone] IS NULL OR LEN(LTRIM(RTRIM([phone]))) > 0");
         });
 
         // Primary Key
         builder.HasKey(x => x.Id)
-            .HasName("PK_accounts");
+            .HasName("PK_suppliers");
 
         // Properties
-        builder.Property(x => x.AccountGroupId)
-            .HasColumnName("account_group_id")
-            .IsRequired();
+        builder.Property(x => x.Id)
+            .HasColumnName("id");
 
         builder.Property(x => x.CompanyId)
             .HasColumnName("company_id")
@@ -42,22 +42,28 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
             .HasMaxLength(120)
             .IsRequired();
 
-        builder.Property(x => x.Code)
-            .HasColumnName("code")
-            .HasMaxLength(20)
-            .IsRequired();
+        builder.Property(x => x.Address)
+            .HasColumnName("address")
+            .HasMaxLength(500);
 
-        builder.Property(x => x.Description)
-            .HasColumnName("description")
-            .HasMaxLength(500)
-            .IsRequired(false);
+        builder.Property(x => x.Email)
+            .HasColumnName("email")
+            .HasMaxLength(120);
+
+        builder.Property(x => x.Phone)
+            .HasColumnName("phone")
+            .HasMaxLength(24);
+
+        builder.Property(x => x.TaxNumber)
+            .HasColumnName("tax_number")
+            .HasMaxLength(36);
 
         builder.Property(x => x.IsActive)
             .HasColumnName("is_active")
             .HasDefaultValue(true)
             .IsRequired();
 
-        // BaseEntity
+        // Base Entity Properties
         builder.Property(x => x.IsDeleted)
             .HasColumnName("is_deleted")
             .HasDefaultValue(false)
@@ -67,13 +73,15 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
             .HasColumnName("row_version")
             .IsRowVersion();
 
-        // AuditableEntity
+        // Audit Properties
         builder.Property(x => x.CreatedById)
             .HasColumnName("created_by_id");
 
         builder.Property(x => x.CreatedOn)
             .HasColumnName("created_on")
-            .HasColumnType("datetime2");
+            .HasColumnType("datetime2")
+            .HasDefaultValueSql("SYSUTCDATETIME()")
+            .IsRequired();
 
         builder.Property(x => x.UpdatedById)
             .HasColumnName("updated_by_id");
@@ -90,24 +98,14 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
             .HasColumnType("datetime2");
 
         // Relationships
-        builder.HasOne<AccountGroup>()
-            .WithMany()
-            .HasForeignKey(x => x.AccountGroupId)
-            .OnDelete(DeleteBehavior.Restrict)
-            .HasConstraintName("FK_accounts_account_groups");
-
         builder.HasOne<Company>()
             .WithMany()
             .HasForeignKey(x => x.CompanyId)
             .OnDelete(DeleteBehavior.Restrict)
-            .HasConstraintName("FK_accounts_companies");
+            .HasConstraintName("FK_suppliers_companies");
 
         // Indexes
-        builder.HasIndex(x => new { x.CompanyId, x.Code })
-            .IsUnique()
-            .HasDatabaseName("UQ_accounts_company_code");
-
-        builder.HasIndex(x => x.AccountGroupId)
-            .HasDatabaseName("IX_accounts_account_group_id");
+        builder.HasIndex(x => x.CompanyId)
+            .HasDatabaseName("IX_suppliers_company_id");
     }
 }

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.System;
 using SmartCount.Domain.Entities.Tenancy;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Tenancy;
 
 public class PlanFeatureConfiguration : IEntityTypeConfiguration<PlanFeature>
 {

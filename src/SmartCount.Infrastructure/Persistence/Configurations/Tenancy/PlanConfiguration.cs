@@ -5,7 +5,7 @@ using SmartCount.Domain.Entities.Tenancy;
 using SmartCount.Domain.Entities.System;
 
 
-namespace SmartCount.Infrastructure.Persistence.Configurations;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Tenancy;
 
 public class PlanConfiguration : IEntityTypeConfiguration<Plan>
 {

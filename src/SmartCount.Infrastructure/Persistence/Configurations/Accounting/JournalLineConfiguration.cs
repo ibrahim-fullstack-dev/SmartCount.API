@@ -2,8 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Accounting;
-using SmartCount.Domain.Entities.Assets;
-using SmartCount.Domain.Entities.Organization;
+using SmartCount.Domain.Entities.Projects;
 using SmartCount.Domain.Entities.Taxation;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Accounting;

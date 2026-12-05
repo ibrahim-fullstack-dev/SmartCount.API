@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Accounting;
+using SmartCount.Domain.Enums;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Accounting;
 

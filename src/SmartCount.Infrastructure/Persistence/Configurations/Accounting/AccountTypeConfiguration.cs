@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Organization;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Accounting;
 
 public class AccountTypeConfiguration : IEntityTypeConfiguration<AccountType>
 {

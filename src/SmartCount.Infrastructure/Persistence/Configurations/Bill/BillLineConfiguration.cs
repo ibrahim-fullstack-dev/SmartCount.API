@@ -1,10 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using SmartCount.Domain.Entities.Supplier;
+using SmartCount.Domain.Entities.Bills;
 using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Taxation;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations.Supplier;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Bills;
 
 public class BillLineConfiguration : IEntityTypeConfiguration<BillLine>
 {

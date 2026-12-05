@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Organization;
 using SmartCount.Domain.Entities.System;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Organization;
 
 public class CompanyCurrencyConfiguration : IEntityTypeConfiguration<CompanyCurrency>
 {

@@ -1,50 +1,61 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using SmartCount.Domain.Entities.Clients;
-using SmartCount.Domain.Entities.Accounting;
+using SmartCount.Domain.Entities.Projects;
+using SmartCount.Domain.Entities.Organization;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations.Client;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Projects;
 
-public class ClientPaymentConfiguration : IEntityTypeConfiguration<ClientPayment>
+public class ProjectConfiguration : IEntityTypeConfiguration<Project>
 {
-    public void Configure(EntityTypeBuilder<ClientPayment> builder)
+    public void Configure(EntityTypeBuilder<Project> builder)
     {
-        builder.ToTable("client_payments", table =>
+        builder.ToTable("projects", table =>
         {
             table.HasCheckConstraint(
-                "CK_client_payments_amount",
-                "[amount] > 0");
+                "CK_projects_dates",
+                "[end_date] >= [start_date]");
 
             table.HasCheckConstraint(
-                "CK_client_payments_reference_number",
-                "[reference_number] IS NULL OR LEN(LTRIM(RTRIM([reference_number]))) > 0");
+                "CK_projects_code",
+                "LEN(LTRIM(RTRIM([code]))) > 0 AND [code] = UPPER([code]) AND [code] NOT LIKE '%[^A-Z0-9_]%'");
+
+            table.HasCheckConstraint(
+                "CK_projects_name",
+                "LEN(LTRIM(RTRIM([name]))) > 0");
         });
 
         // Primary Key
         builder.HasKey(x => x.Id);
 
         // Properties
-        builder.Property(x => x.AccountingPeriodId)
-            .HasColumnName("accounting_period_id")
+        builder.Property(x => x.CompanyId)
+            .HasColumnName("company_id")
             .IsRequired();
 
-        builder.Property(x => x.ClientId)
-            .HasColumnName("client_id")
+        builder.Property(x => x.Code)
+            .HasColumnName("code")
+            .HasMaxLength(9)
             .IsRequired();
 
-        builder.Property(x => x.PaymentDate)
-            .HasColumnName("payment_date")
+        builder.Property(x => x.Name)
+            .HasColumnName("name")
+            .HasMaxLength(120)
+            .IsRequired();
+
+        builder.Property(x => x.StartDate)
+            .HasColumnName("start_date")
             .HasColumnType("date")
             .IsRequired();
 
-        builder.Property(x => x.Amount)
-            .HasColumnName("amount")
-            .HasPrecision(18, 4)
+        builder.Property(x => x.EndDate)
+            .HasColumnName("end_date")
+            .HasColumnType("date")
             .IsRequired();
 
-        builder.Property(x => x.ReferenceNumber)
-            .HasColumnName("reference_number")
-            .HasMaxLength(36);
+        builder.Property(x => x.IsActive)
+            .HasColumnName("is_active")
+            .HasDefaultValue(true)
+            .IsRequired();
 
         // Base Entity
         builder.Property(x => x.IsDeleted)
@@ -81,21 +92,14 @@ public class ClientPaymentConfiguration : IEntityTypeConfiguration<ClientPayment
             .HasColumnType("datetime2");
 
         // Relationships
-        builder.HasOne<AccountingPeriod>()
+        builder.HasOne<Company>()
             .WithMany()
-            .HasForeignKey(x => x.AccountingPeriodId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne<Client>()
-            .WithMany()
-            .HasForeignKey(x => x.ClientId)
+            .HasForeignKey(x => x.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // Indexes
-        builder.HasIndex(x => x.AccountingPeriodId)
-            .HasDatabaseName("IX_client_payments_accounting_period_id");
-
-        builder.HasIndex(x => x.ClientId)
-            .HasDatabaseName("IX_client_payments_client_id");
+        builder.HasIndex(x => new { x.CompanyId, x.Code })
+            .IsUnique()
+            .HasDatabaseName("UQ_projects_company_code");
     }
 }

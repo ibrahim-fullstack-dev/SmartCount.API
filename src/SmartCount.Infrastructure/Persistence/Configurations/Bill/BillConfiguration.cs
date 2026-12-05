@@ -1,44 +1,47 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SmartCount.Domain.Entities.Bills;
+using SmartCount.Domain.Entities.Suppliers;
 using SmartCount.Domain.Entities.Accounting;
-using SmartCount.Domain.Entities.Clients;
-using SmartCount.Domain.Entities.Sales;
+using SmartCount.Domain.Enums;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations.Client;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Bills;
 
-public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
+public class BillConfiguration : IEntityTypeConfiguration<Bill>
 {
-    public void Configure(EntityTypeBuilder<Invoice> builder)
+    public void Configure(EntityTypeBuilder<Bill> builder)
     {
-        builder.ToTable("invoices", table =>
+        builder.ToTable("bills", table =>
         {
             table.HasCheckConstraint(
-                "CK_invoices_invoice_number",
-                "LEN(LTRIM(RTRIM([invoice_number]))) > 0");
+                "CK_bills_bill_number",
+                "LEN(LTRIM(RTRIM([bill_number]))) > 0");
 
             table.HasCheckConstraint(
-                "CK_invoices_dates",
+                "CK_bills_dates",
                 "[due_date] >= [issue_date]");
 
             table.HasCheckConstraint(
-                "CK_invoices_status",
+                "CK_bills_status",
                 "[status] IN ('Draft', 'Issued', 'PartiallyPaid', 'Paid', 'Cancelled')");
         });
 
-        // Primary Key
-        builder.HasKey(x => x.Id);
+        builder.HasKey(x => x.Id)
+            .HasName("PK_bills");
 
-        // Properties
+        builder.Property(x => x.Id)
+            .HasColumnName("id");
+
         builder.Property(x => x.AccountingPeriodId)
             .HasColumnName("accounting_period_id")
             .IsRequired();
 
-        builder.Property(x => x.ClientId)
-            .HasColumnName("client_id")
+        builder.Property(x => x.SupplierId)
+            .HasColumnName("supplier_id")
             .IsRequired();
 
-        builder.Property(x => x.InvoiceNumber)
-            .HasColumnName("invoice_number")
+        builder.Property(x => x.BillNumber)
+            .HasColumnName("bill_number")
             .HasMaxLength(36)
             .IsRequired();
 
@@ -54,11 +57,12 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
 
         builder.Property(x => x.Status)
             .HasColumnName("status")
-            .HasConversion<string>()
             .HasMaxLength(16)
+            .HasConversion<string>()
+            .HasDefaultValue(DocumentStatus.Draft)
             .IsRequired();
 
-        // Base Entity
+        // Base Entity Properties
         builder.Property(x => x.IsDeleted)
             .HasColumnName("is_deleted")
             .HasDefaultValue(false)
@@ -96,16 +100,18 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.HasOne<AccountingPeriod>()
             .WithMany()
             .HasForeignKey(x => x.AccountingPeriodId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_bills_accounting_periods");
 
-        builder.HasOne<Client>()
+        builder.HasOne<Supplier>()
             .WithMany()
-            .HasForeignKey(x => x.ClientId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .HasForeignKey(x => x.SupplierId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_bills_suppliers");
 
-        // Indexes
-        builder.HasIndex(x => new { x.AccountingPeriodId, x.InvoiceNumber })
+        // Index
+        builder.HasIndex(x => new { x.AccountingPeriodId, x.BillNumber })
             .IsUnique()
-            .HasDatabaseName("UQ_invoices_period_number");
+            .HasDatabaseName("UQ_bills_period_number");
     }
 }

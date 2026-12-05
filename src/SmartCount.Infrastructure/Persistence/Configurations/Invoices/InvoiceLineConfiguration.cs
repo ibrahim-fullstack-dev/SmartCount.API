@@ -1,11 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Accounting;
-using SmartCount.Domain.Entities.Clients;
-using SmartCount.Domain.Entities.Sales;
+using SmartCount.Domain.Entities.Invoices;
 using SmartCount.Domain.Entities.Taxation;
 
-namespace SmartCount.Infrastructure.Persistence.Configurations.Client;
+namespace SmartCount.Infrastructure.Persistence.Configurations.Invoices;
 
 public class InvoiceLineConfiguration : IEntityTypeConfiguration<InvoiceLine>
 {
