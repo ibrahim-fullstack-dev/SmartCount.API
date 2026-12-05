@@ -557,62 +557,64 @@ CREATE TABLE [accounts]
 CREATE INDEX [IX_accounts_account_group_id]
     ON [accounts]([account_group_id]);
 
-CREATE TABLE [asset_categories] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [asset_categories]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
-    -- AssetCategory Properties
     [company_id] int NOT NULL,
     [asset_account_id] int NOT NULL,
     [depreciation_account_id] int NOT NULL,
     [expense_account_id] int NOT NULL,
+
     [name] nvarchar(120) NOT NULL,
     [depreciation_method] nvarchar(36) NOT NULL,
     [useful_life_months] int NOT NULL,
 
-    -- BaseEntity Properties
     [is_deleted] bit NOT NULL DEFAULT 0,
     [row_version] rowversion NOT NULL,
 
-    -- AuditableEntity Properties
     [created_by_id] int NULL,
     [created_on] datetime2 NULL,
-
     [updated_by_id] int NULL,
     [updated_on] datetime2 NULL,
-
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
-    -- Foreign Keys
-    CONSTRAINT FK_asset_categories_companies
+    CONSTRAINT [PK_asset_categories]
+        PRIMARY KEY ([id]),
+
+    CONSTRAINT [FK_asset_categories_companies]
         FOREIGN KEY ([company_id])
         REFERENCES [companies]([id]),
 
-    CONSTRAINT FK_asset_categories_asset_accounts
+    CONSTRAINT [FK_asset_categories_asset_accounts]
         FOREIGN KEY ([asset_account_id])
         REFERENCES [accounts]([id]),
 
-    CONSTRAINT FK_asset_categories_depreciation_accounts
+    CONSTRAINT [FK_asset_categories_depreciation_accounts]
         FOREIGN KEY ([depreciation_account_id])
         REFERENCES [accounts]([id]),
 
-    CONSTRAINT FK_asset_categories_expense_accounts
+    CONSTRAINT [FK_asset_categories_expense_accounts]
         FOREIGN KEY ([expense_account_id])
         REFERENCES [accounts]([id]),
 
-    -- Check Constraints
-    CONSTRAINT CK_asset_categories_name
+    CONSTRAINT [UQ_asset_categories_company_name]
+        UNIQUE ([company_id], [name]),
+
+    CONSTRAINT [CK_asset_categories_name]
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0),
 
-    CONSTRAINT CK_asset_categories_useful_life
+    CONSTRAINT [CK_asset_categories_useful_life]
         CHECK ([useful_life_months] > 0),
 
-    CONSTRAINT CK_asset_categories_depreciation_method
+    CONSTRAINT [CK_asset_categories_depreciation_method]
         CHECK ([depreciation_method] IN (
             'StraightLine',
             'DecliningBalance'
         ))
 );
+
 
 CREATE TABLE [bank_accounts] (
     [id] int IDENTITY(1,1) NOT NULL,
