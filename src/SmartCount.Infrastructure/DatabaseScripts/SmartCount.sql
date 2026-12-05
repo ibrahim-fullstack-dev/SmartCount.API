@@ -724,17 +724,16 @@ CREATE UNIQUE INDEX [UX_bank_statements_account_number]
     ON [bank_statements]([bank_account_id], [statement_number]);
 
 
-CREATE TABLE [bank_statement_lines] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [bank_statement_lines]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
+    -- Bank Statement Line Properties
     [bank_statement_id] int NOT NULL,
-
     [transaction_date] date NOT NULL,
     [value_date] date NOT NULL,
-
-    [amount] decimal(14,2) NOT NULL,
-
-    [description] nvarchar(max) NOT NULL,
+    [amount] decimal(18,4) NOT NULL,
+    [description] nvarchar(500) NOT NULL,
     [reference_number] nvarchar(36) NULL,
 
     -- BaseEntity
@@ -749,14 +748,25 @@ CREATE TABLE [bank_statement_lines] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_bank_statement_lines]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_bank_statement_lines_bank_statements]
         FOREIGN KEY ([bank_statement_id])
         REFERENCES [bank_statements]([id]),
 
+    CONSTRAINT [CK_bank_statement_lines_description]
+        CHECK (LEN(LTRIM(RTRIM([description]))) > 0),
+
     CONSTRAINT [CK_bank_statement_lines_reference_number]
-        CHECK (LEN(TRIM([reference_number])) > 0)
+        CHECK (
+            [reference_number] IS NULL
+            OR LEN(LTRIM(RTRIM([reference_number]))) > 0
+        )
 );
 
+CREATE INDEX [IX_bank_statement_lines_bank_statement_id]
+    ON [bank_statement_lines]([bank_statement_id]);
 
 
 CREATE TABLE [cost_centers] (
