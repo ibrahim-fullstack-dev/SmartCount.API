@@ -616,13 +616,13 @@ CREATE TABLE [asset_categories]
 );
 
 
-CREATE TABLE [bank_accounts] (
+CREATE TABLE [bank_accounts]
+(
     [id] int IDENTITY(1,1) NOT NULL,
 
     -- Bank Account Properties
     [account_id] int NOT NULL,
     [company_id] int NOT NULL,
-
     [account_number] nvarchar(36) NOT NULL,
     [bank_name] nvarchar(80) NOT NULL,
     [currency_id] int NOT NULL,
@@ -635,18 +635,14 @@ CREATE TABLE [bank_accounts] (
     -- AuditableEntity Properties
     [created_by_id] int NULL,
     [created_on] datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
-
     [updated_by_id] int NULL,
     [updated_on] datetime2 NULL,
-
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
-    -- Primary Key
     CONSTRAINT [PK_bank_accounts]
         PRIMARY KEY ([id]),
 
-    -- Foreign Keys
     CONSTRAINT [FK_bank_accounts_accounts]
         FOREIGN KEY ([account_id])
         REFERENCES [accounts]([id]),
@@ -659,7 +655,6 @@ CREATE TABLE [bank_accounts] (
         FOREIGN KEY ([currency_id])
         REFERENCES [currencies]([id]),
 
-    -- Check Constraints
     CONSTRAINT [CK_bank_accounts_account_number]
         CHECK (LEN(LTRIM(RTRIM([account_number]))) > 0),
 
@@ -667,7 +662,10 @@ CREATE TABLE [bank_accounts] (
         CHECK (LEN(LTRIM(RTRIM([bank_name]))) > 0),
 
     CONSTRAINT [CK_bank_accounts_routing_number]
-        CHECK (LEN(LTRIM(RTRIM([routing_number]))) > 0)
+        CHECK (
+            [routing_number] IS NULL
+            OR LEN(LTRIM(RTRIM([routing_number]))) > 0
+        )
 );
 
 CREATE INDEX [IX_bank_accounts_company_id]
@@ -678,7 +676,6 @@ CREATE INDEX [IX_bank_accounts_currency_id]
 
 CREATE UNIQUE INDEX [UX_bank_accounts_account_id]
     ON [bank_accounts]([account_id]);
-
 
 CREATE TABLE [bank_statements] (
     [id] int IDENTITY(1,1) NOT NULL,
