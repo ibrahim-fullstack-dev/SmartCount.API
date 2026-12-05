@@ -1678,8 +1678,9 @@ CREATE TABLE [user_roles] (
 );
 
 
-CREATE TABLE [suppliers] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [suppliers]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [company_id] int NOT NULL,
 
@@ -1701,16 +1702,29 @@ CREATE TABLE [suppliers] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_suppliers]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_suppliers_companies]
-        FOREIGN KEY ([company_id]) REFERENCES [companies]([id]),
+        FOREIGN KEY ([company_id])
+        REFERENCES [companies]([id]),
 
     CONSTRAINT [CK_suppliers_name]
-        CHECK (LEN(TRIM([name])) > 0)
+        CHECK (LEN(LTRIM(RTRIM([name]))) > 0),
+
+    CONSTRAINT [CK_suppliers_email]
+        CHECK ([email] IS NULL OR LEN(LTRIM(RTRIM([email]))) > 0),
+
+    CONSTRAINT [CK_suppliers_phone]
+        CHECK ([phone] IS NULL OR LEN(LTRIM(RTRIM([phone]))) > 0)
 );
 
+CREATE INDEX [IX_suppliers_company_id]
+    ON [suppliers]([company_id]);
 
-CREATE TABLE [bills] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [bills]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [accounting_period_id] int NOT NULL,
     [supplier_id] int NOT NULL,
@@ -1731,6 +1745,9 @@ CREATE TABLE [bills] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_bills]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_bills_accounting_periods]
         FOREIGN KEY ([accounting_period_id])
         REFERENCES [accounting_periods]([id]),
@@ -1738,6 +1755,12 @@ CREATE TABLE [bills] (
     CONSTRAINT [FK_bills_suppliers]
         FOREIGN KEY ([supplier_id])
         REFERENCES [suppliers]([id]),
+
+    CONSTRAINT [UQ_bills_period_number]
+        UNIQUE ([accounting_period_id], [bill_number]),
+
+    CONSTRAINT [CK_bills_bill_number]
+        CHECK (LEN(LTRIM(RTRIM([bill_number]))) > 0),
 
     CONSTRAINT [CK_bills_dates]
         CHECK ([due_date] >= [issue_date]),
@@ -1752,9 +1775,9 @@ CREATE TABLE [bills] (
         ))
 );
 
-
-CREATE TABLE [bill_lines] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [bill_lines]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [bill_id] int NOT NULL,
     [account_id] int NOT NULL,
@@ -1762,12 +1785,12 @@ CREATE TABLE [bill_lines] (
 
     [description] nvarchar(500) NOT NULL,
 
-    [quantity] decimal(14,4) NOT NULL,
-    [unit_price] decimal(14,4) NOT NULL,
+    [quantity] decimal(18,4) NOT NULL,
+    [unit_price] decimal(18,4) NOT NULL,
 
-    [amount] decimal(14,2) NOT NULL,
+    [amount] decimal(18,4) NOT NULL,
     [tax_rate_percent] decimal(7,4) NOT NULL DEFAULT 0,
-    [tax_amount] decimal(14,2) NOT NULL,
+    [tax_amount] decimal(18,4) NOT NULL,
 
     [is_deleted] bit NOT NULL DEFAULT 0,
     [row_version] rowversion NOT NULL,
@@ -1779,14 +1802,23 @@ CREATE TABLE [bill_lines] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_bill_lines]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_bill_lines_bills]
-        FOREIGN KEY ([bill_id]) REFERENCES [bills]([id]),
+        FOREIGN KEY ([bill_id])
+        REFERENCES [bills]([id]),
 
     CONSTRAINT [FK_bill_lines_accounts]
-        FOREIGN KEY ([account_id]) REFERENCES [accounts]([id]),
+        FOREIGN KEY ([account_id])
+        REFERENCES [accounts]([id]),
 
     CONSTRAINT [FK_bill_lines_tax_rates]
-        FOREIGN KEY ([tax_rate_id]) REFERENCES [tax_rates]([id]),
+        FOREIGN KEY ([tax_rate_id])
+        REFERENCES [tax_rates]([id]),
+
+    CONSTRAINT [CK_bill_lines_description]
+        CHECK (LEN(LTRIM(RTRIM([description]))) > 0),
 
     CONSTRAINT [CK_bill_lines_quantity]
         CHECK ([quantity] > 0),
@@ -1798,20 +1830,23 @@ CREATE TABLE [bill_lines] (
         CHECK ([amount] >= 0),
 
     CONSTRAINT [CK_bill_lines_tax_rate_percent]
-        CHECK ([tax_rate_percent] >= 0 AND [tax_rate_percent] <= 100),
+        CHECK ([tax_rate_percent] BETWEEN 0 AND 100),
 
     CONSTRAINT [CK_bill_lines_tax_amount]
         CHECK ([tax_amount] >= 0)
 );
 
+CREATE INDEX [IX_bill_lines_bill_id]
+    ON [bill_lines]([bill_id]);
 
-CREATE TABLE [supplier_payments] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [supplier_payments]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [accounting_period_id] int NOT NULL,
     [supplier_id] int NOT NULL,
 
-    [amount] decimal(14,2) NOT NULL,
+    [amount] decimal(18,4) NOT NULL,
     [payment_date] date NOT NULL,
     [reference_number] nvarchar(36) NULL,
 
@@ -1825,6 +1860,9 @@ CREATE TABLE [supplier_payments] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_supplier_payments]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_supplier_payments_accounting_periods]
         FOREIGN KEY ([accounting_period_id])
         REFERENCES [accounting_periods]([id]),
@@ -1834,5 +1872,17 @@ CREATE TABLE [supplier_payments] (
         REFERENCES [suppliers]([id]),
 
     CONSTRAINT [CK_supplier_payments_amount]
-        CHECK ([amount] > 0)
+        CHECK ([amount] > 0),
+
+    CONSTRAINT [CK_supplier_payments_reference_number]
+        CHECK (
+            [reference_number] IS NULL
+            OR LEN(LTRIM(RTRIM([reference_number]))) > 0
+        )
 );
+
+CREATE INDEX [IX_supplier_payments_accounting_period_id]
+    ON [supplier_payments]([accounting_period_id]);
+
+CREATE INDEX [IX_supplier_payments_supplier_id]
+    ON [supplier_payments]([supplier_id]);
