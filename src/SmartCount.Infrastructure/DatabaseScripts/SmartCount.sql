@@ -932,9 +932,9 @@ CREATE TABLE [accounting_periods] (
 );
 
 
-
-CREATE TABLE [budgets] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [budgets]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [company_id] int NOT NULL,
     [fiscal_year_id] int NOT NULL,
@@ -952,6 +952,9 @@ CREATE TABLE [budgets] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_budgets]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_budgets_companies]
         FOREIGN KEY ([company_id])
         REFERENCES [companies]([id]),
@@ -961,18 +964,25 @@ CREATE TABLE [budgets] (
         REFERENCES [fiscal_years]([id]),
 
     CONSTRAINT [CK_budgets_name]
-        CHECK (LEN(TRIM([name])) > 0)
+        CHECK (LEN(TRIM([name])) > 0),
+
+    CONSTRAINT [UQ_budgets_company_fiscal_year_name]
+        UNIQUE ([company_id], [fiscal_year_id], [name])
 );
 
+CREATE INDEX [IX_budgets_fiscal_year_id]
+    ON [budgets]([fiscal_year_id]);
 
-CREATE TABLE [budget_lines] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+
+CREATE TABLE [budget_lines]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [budget_id] int NOT NULL,
     [account_id] int NOT NULL,
     [accounting_period_id] int NOT NULL,
 
-    [amount] decimal(14,2) NOT NULL,
+    [amount] decimal(18,4) NOT NULL,
 
     -- BaseEntity
     [is_deleted] bit NOT NULL DEFAULT 0,
@@ -986,6 +996,9 @@ CREATE TABLE [budget_lines] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_budget_lines]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_budget_lines_budgets]
         FOREIGN KEY ([budget_id])
         REFERENCES [budgets]([id]),
@@ -997,6 +1010,9 @@ CREATE TABLE [budget_lines] (
     CONSTRAINT [FK_budget_lines_accounting_periods]
         FOREIGN KEY ([accounting_period_id])
         REFERENCES [accounting_periods]([id]),
+
+    CONSTRAINT [CK_budget_lines_amount]
+        CHECK ([amount] >= 0),
 
     CONSTRAINT [UQ_budget_lines_budget_account_period]
         UNIQUE ([budget_id], [account_id], [accounting_period_id])
