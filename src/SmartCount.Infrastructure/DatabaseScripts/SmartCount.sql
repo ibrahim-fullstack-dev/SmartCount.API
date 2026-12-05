@@ -504,22 +504,21 @@ CREATE INDEX [IX_account_groups_account_type_id]
 CREATE INDEX [IX_account_groups_parent_group_id]
     ON [account_groups]([parent_group_id]);
 
-CREATE TABLE [accounts] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [accounts]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
-    -- Account Properties
     [account_group_id] int NOT NULL,
     [company_id] int NOT NULL,
+
     [name] nvarchar(120) NOT NULL,
     [code] nvarchar(20) NOT NULL,
     [description] nvarchar(500) NULL,
     [is_active] bit NOT NULL DEFAULT 1,
 
-    -- BaseEntity Properties
     [is_deleted] bit NOT NULL DEFAULT 0,
     [row_version] rowversion NOT NULL,
 
-    -- AuditableEntity Properties
     [created_by_id] int NULL,
     [created_on] datetime2 NULL,
 
@@ -529,22 +528,34 @@ CREATE TABLE [accounts] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
-    -- Foreign Keys
-    CONSTRAINT FK_accounts_companies
+    CONSTRAINT [PK_accounts]
+        PRIMARY KEY ([id]),
+
+    CONSTRAINT [FK_accounts_companies]
         FOREIGN KEY ([company_id])
         REFERENCES [companies]([id]),
 
-    CONSTRAINT FK_accounts_account_groups
+    CONSTRAINT [FK_accounts_account_groups]
         FOREIGN KEY ([account_group_id])
         REFERENCES [account_groups]([id]),
 
-    -- Check Constraints
-    CONSTRAINT CK_accounts_name
+     -- Leftmost Prefix
+    CONSTRAINT [UQ_accounts_company_code]
+        UNIQUE ([company_id], [code]),
+
+    CONSTRAINT [CK_accounts_name]
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0),
 
-    CONSTRAINT CK_accounts_code
-        CHECK (LEN(LTRIM(RTRIM([code]))) > 0)
+    CONSTRAINT [CK_accounts_code]
+        CHECK (
+            LEN(LTRIM(RTRIM([code]))) > 0
+            AND [code] = UPPER([code])
+            AND [code] NOT LIKE '%[^A-Z0-9_]%'
+        )
 );
+
+CREATE INDEX [IX_accounts_account_group_id]
+    ON [accounts]([account_group_id]);
 
 CREATE TABLE [asset_categories] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
