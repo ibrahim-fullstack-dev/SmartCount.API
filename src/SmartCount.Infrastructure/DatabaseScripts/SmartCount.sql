@@ -769,8 +769,10 @@ CREATE INDEX [IX_bank_statement_lines_bank_statement_id]
     ON [bank_statement_lines]([bank_statement_id]);
 
 
-CREATE TABLE [cost_centers] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+
+CREATE TABLE [cost_centers]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [company_id] int NOT NULL,
     [code] nvarchar(9) NOT NULL,
@@ -788,6 +790,9 @@ CREATE TABLE [cost_centers] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_cost_centers]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_cost_centers_companies]
         FOREIGN KEY ([company_id])
         REFERENCES [companies]([id]),
@@ -796,16 +801,20 @@ CREATE TABLE [cost_centers] (
         UNIQUE ([company_id], [code]),
 
     CONSTRAINT [CK_cost_centers_code]
-        CHECK (LEN(TRIM([code])) > 0),
+        CHECK (
+            LEN(TRIM([code])) > 0
+            AND [code] = UPPER([code])
+            AND [code] NOT LIKE '%[^A-Z0-9_]%'
+        ),
 
     CONSTRAINT [CK_cost_centers_name]
         CHECK (LEN(TRIM([name])) > 0)
 );
 
 
-
-CREATE TABLE [clients] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [clients]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [company_id] int NOT NULL,
 
@@ -827,18 +836,32 @@ CREATE TABLE [clients] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_clients]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_clients_companies]
         FOREIGN KEY ([company_id])
         REFERENCES [companies]([id]),
 
     CONSTRAINT [CK_clients_name]
-        CHECK (LEN(TRIM([name])) > 0)
+        CHECK (LEN(TRIM([name])) > 0),
+
+    CONSTRAINT [CK_clients_email]
+        CHECK ([email] IS NULL OR LEN(TRIM([email])) > 0),
+
+    CONSTRAINT [CK_clients_phone]
+        CHECK ([phone] IS NULL OR LEN(TRIM([phone])) > 0)
 );
 
+CREATE INDEX [IX_clients_company_id]
+    ON [clients]([company_id]);
 
 
-CREATE TABLE [fiscal_years] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+
+
+CREATE TABLE [fiscal_years]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [company_id] int NOT NULL,
     [start_date] date NOT NULL,
@@ -856,6 +879,9 @@ CREATE TABLE [fiscal_years] (
     [updated_on] datetime2 NULL,
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
+
+    CONSTRAINT [PK_fiscal_years]
+        PRIMARY KEY ([id]),
 
     CONSTRAINT [FK_fiscal_years_companies]
         FOREIGN KEY ([company_id])
