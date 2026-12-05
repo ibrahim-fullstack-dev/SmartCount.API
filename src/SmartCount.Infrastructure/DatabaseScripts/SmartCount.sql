@@ -443,21 +443,20 @@ CREATE UNIQUE INDEX [UX_account_types_company_code]
     ON [account_types]([company_id], [code])
     WHERE [company_id] IS NOT NULL;
 
-CREATE TABLE [account_groups] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [account_groups]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
-    -- AccountGroup Properties
     [company_id] int NOT NULL,
     [account_type_id] int NOT NULL,
+
     [name] nvarchar(80) NOT NULL,
     [code] nvarchar(20) NOT NULL,
     [parent_group_id] int NULL,
 
-    -- BaseEntity Properties
     [is_deleted] bit NOT NULL DEFAULT 0,
     [row_version] rowversion NOT NULL,
 
-    -- AuditableEntity Properties
     [created_by_id] int NULL,
     [created_on] datetime2 NULL,
 
@@ -467,26 +466,43 @@ CREATE TABLE [account_groups] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
-    -- Foreign Keys
-    CONSTRAINT FK_account_groups_companies
+    CONSTRAINT [PK_account_groups]
+        PRIMARY KEY ([id]),
+
+    CONSTRAINT [FK_account_groups_companies]
         FOREIGN KEY ([company_id])
         REFERENCES [companies]([id]),
 
-    CONSTRAINT FK_account_groups_account_types
+    CONSTRAINT [FK_account_groups_account_types]
         FOREIGN KEY ([account_type_id])
         REFERENCES [account_types]([id]),
 
-    CONSTRAINT FK_account_groups_parent_groups
+    CONSTRAINT [FK_account_groups_parent_groups]
         FOREIGN KEY ([parent_group_id])
         REFERENCES [account_groups]([id]),
 
-    -- Check Constraints
-    CONSTRAINT CK_account_groups_name
+    CONSTRAINT [UQ_account_groups_company_code]
+        UNIQUE ([company_id], [code]),
+
+    CONSTRAINT [CK_account_groups_name]
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0),
 
-    CONSTRAINT CK_account_groups_code
-        CHECK (LEN(LTRIM(RTRIM([code]))) > 0)
+    CONSTRAINT [CK_account_groups_code]
+        CHECK (
+            LEN(LTRIM(RTRIM([code]))) > 0
+            AND [code] = UPPER([code])
+            AND [code] NOT LIKE '%[^A-Z0-9_]%'
+        ),
+
+    CONSTRAINT [CK_account_groups_parent]
+        CHECK ([parent_group_id] IS NULL OR [parent_group_id] <> [id])
 );
+
+CREATE INDEX [IX_account_groups_account_type_id]
+    ON [account_groups]([account_type_id]);
+
+CREATE INDEX [IX_account_groups_parent_group_id]
+    ON [account_groups]([parent_group_id]);
 
 CREATE TABLE [accounts] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
