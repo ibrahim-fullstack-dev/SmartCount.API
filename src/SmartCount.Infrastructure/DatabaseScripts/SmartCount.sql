@@ -1386,9 +1386,9 @@ CREATE TABLE [roles] (
 );
 
 
-CREATE TABLE [tax_rates] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
-
+CREATE TABLE [tax_rates]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
     [company_id] int NOT NULL,
 
     [name] nvarchar(120) NOT NULL,
@@ -1405,16 +1405,22 @@ CREATE TABLE [tax_rates] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_tax_rates]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_tax_rates_companies]
-        FOREIGN KEY ([company_id]) REFERENCES [companies]([id]),
+        FOREIGN KEY ([company_id])
+        REFERENCES [companies]([id]),
 
     CONSTRAINT [CK_tax_rates_rate]
         CHECK ([rate] >= 0 AND [rate] <= 100),
 
     CONSTRAINT [CK_tax_rates_name]
-        CHECK (LEN(TRIM([name])) > 0)
+        CHECK (LEN(LTRIM(RTRIM([name]))) > 0)
 );
 
+CREATE INDEX [IX_tax_rates_company_id]
+    ON [tax_rates]([company_id]);
 
 CREATE TABLE [users] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
@@ -1448,9 +1454,9 @@ CREATE TABLE [users] (
         CHECK (LEN(TRIM([username])) > 0)
 );
 
-
-CREATE TABLE [journal_entries] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [journal_entries]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [accounting_period_id] int NOT NULL,
     [journal_id] int NOT NULL,
@@ -1473,6 +1479,9 @@ CREATE TABLE [journal_entries] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_journal_entries]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_journal_entries_accounting_periods]
         FOREIGN KEY ([accounting_period_id])
         REFERENCES [accounting_periods]([id]),
@@ -1481,33 +1490,42 @@ CREATE TABLE [journal_entries] (
         FOREIGN KEY ([journal_id])
         REFERENCES [journals]([id]),
 
-    CONSTRAINT [FK_journal_entries_users]
-        FOREIGN KEY ([user_id])
-        REFERENCES [users]([id]),
-
     CONSTRAINT [CK_journal_entries_status]
         CHECK ([status] IN ('Draft', 'Posted', 'Reversed')),
 
     CONSTRAINT [CK_journal_entries_posting_date]
-        CHECK (
+        CHECK
+        (
             ([status] = 'Draft' AND [posting_date] IS NULL)
             OR
             ([status] IN ('Posted', 'Reversed') AND [posting_date] IS NOT NULL)
         ),
 
     CONSTRAINT [CK_journal_entries_description]
-        CHECK (LEN(TRIM([description])) > 0)
+        CHECK (LEN(LTRIM(RTRIM([description]))) > 0),
+
+    CONSTRAINT [CK_journal_entries_reference_number]
+        CHECK (
+            [reference_number] IS NULL
+            OR LEN(LTRIM(RTRIM([reference_number]))) > 0
+        )
 );
 
+CREATE INDEX [IX_journal_entries_accounting_period_id]
+    ON [journal_entries]([accounting_period_id]);
 
-CREATE TABLE [depreciations] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE INDEX [IX_journal_entries_journal_id]
+    ON [journal_entries]([journal_id]);
+
+CREATE TABLE [depreciations]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [fixed_asset_id] int NOT NULL,
     [journal_entry_id] int NOT NULL,
 
     [depreciation_date] date NOT NULL,
-    [amount] decimal(14,2) NOT NULL,
+    [amount] decimal(18,4) NOT NULL,
 
     [is_deleted] bit NOT NULL DEFAULT 0,
     [row_version] rowversion NOT NULL,
@@ -1518,6 +1536,9 @@ CREATE TABLE [depreciations] (
     [updated_on] datetime2 NULL,
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
+
+    CONSTRAINT [PK_depreciations]
+        PRIMARY KEY ([id]),
 
     CONSTRAINT [FK_depreciations_fixed_assets]
         FOREIGN KEY ([fixed_asset_id])
@@ -1531,6 +1552,11 @@ CREATE TABLE [depreciations] (
         CHECK ([amount] > 0)
 );
 
+CREATE INDEX [IX_depreciations_fixed_asset_id]
+    ON [depreciations]([fixed_asset_id]);
+
+CREATE UNIQUE INDEX [UX_depreciations_journal_entry_id]
+    ON [depreciations]([journal_entry_id]);
 
 CREATE TABLE [journal_lines] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
