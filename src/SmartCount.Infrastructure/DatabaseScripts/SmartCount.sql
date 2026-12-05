@@ -1262,8 +1262,9 @@ CREATE TABLE [invoice_lines]
 CREATE INDEX [IX_invoice_lines_invoice_id]
     ON [invoice_lines]([invoice_id]);
 
-CREATE TABLE [journals] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [journals]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [company_id] int NOT NULL,
     [code] nvarchar(9) NOT NULL,
@@ -1271,9 +1272,11 @@ CREATE TABLE [journals] (
 
     [is_active] bit NOT NULL DEFAULT 1,
 
+    -- BaseEntity
     [is_deleted] bit NOT NULL DEFAULT 0,
     [row_version] rowversion NOT NULL,
 
+    -- AuditableEntity
     [created_by_id] int NULL,
     [created_on] datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
     [updated_by_id] int NULL,
@@ -1281,16 +1284,26 @@ CREATE TABLE [journals] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_journals]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_journals_companies]
-        FOREIGN KEY ([company_id]) REFERENCES [companies]([id]),
+        FOREIGN KEY ([company_id])
+        REFERENCES [companies]([id]),
+
+    CONSTRAINT [UQ_journals_company_code]
+        UNIQUE ([company_id], [code]),
 
     CONSTRAINT [CK_journals_code]
-        CHECK (LEN(TRIM([code])) > 0),
+        CHECK (
+            LEN(LTRIM(RTRIM([code]))) > 0
+            AND [code] = UPPER([code])
+            AND [code] NOT LIKE '%[^A-Z0-9_]%'
+        ),
 
     CONSTRAINT [CK_journals_name]
-        CHECK (LEN(TRIM([name])) > 0)
+        CHECK (LEN(LTRIM(RTRIM([name]))) > 0)
 );
-
 
 CREATE TABLE [projects] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
