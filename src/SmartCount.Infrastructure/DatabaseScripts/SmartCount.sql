@@ -1305,6 +1305,7 @@ CREATE TABLE [journals]
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0)
 );
 
+
 CREATE TABLE [projects]
 (
     [id] int IDENTITY(1,1) NOT NULL,
@@ -1354,6 +1355,7 @@ CREATE TABLE [projects]
     CONSTRAINT [CK_projects_name]
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0)
 );
+
 
 CREATE TABLE [roles] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
