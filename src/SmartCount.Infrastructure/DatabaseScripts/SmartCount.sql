@@ -1558,8 +1558,9 @@ CREATE INDEX [IX_depreciations_fixed_asset_id]
 CREATE UNIQUE INDEX [UX_depreciations_journal_entry_id]
     ON [depreciations]([journal_entry_id]);
 
-CREATE TABLE [journal_lines] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [journal_lines]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [journal_entry_id] int NOT NULL,
     [account_id] int NOT NULL,
@@ -1570,8 +1571,8 @@ CREATE TABLE [journal_lines] (
 
     [description] nvarchar(500) NOT NULL,
 
-    [debit] decimal(14,2) NOT NULL DEFAULT 0,
-    [credit] decimal(14,2) NOT NULL DEFAULT 0,
+    [debit] decimal(18,4) NOT NULL DEFAULT 0,
+    [credit] decimal(18,4) NOT NULL DEFAULT 0,
 
     [is_deleted] bit NOT NULL DEFAULT 0,
     [row_version] rowversion NOT NULL,
@@ -1582,6 +1583,9 @@ CREATE TABLE [journal_lines] (
     [updated_on] datetime2 NULL,
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
+
+    CONSTRAINT [PK_journal_lines]
+        PRIMARY KEY ([id]),
 
     CONSTRAINT [FK_journal_lines_journal_entries]
         FOREIGN KEY ([journal_entry_id])
@@ -1604,19 +1608,27 @@ CREATE TABLE [journal_lines] (
         REFERENCES [tax_rates]([id]),
 
     CONSTRAINT [CK_journal_lines_amounts]
-        CHECK (
+        CHECK
+        (
             ([debit] > 0 AND [credit] = 0)
             OR
             ([credit] > 0 AND [debit] = 0)
         ),
 
     CONSTRAINT [CK_journal_lines_description]
-        CHECK (LEN(TRIM([description])) > 0)
+        CHECK (LEN(LTRIM(RTRIM([description]))) > 0)
 );
 
+CREATE INDEX [IX_journal_lines_journal_entry_id]
+    ON [journal_lines]([journal_entry_id]);
 
-CREATE TABLE [reconciliations] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE INDEX [IX_journal_lines_account_id]
+    ON [journal_lines]([account_id]);
+
+
+CREATE TABLE [reconciliations]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [bank_statement_line_id] int NOT NULL,
     [journal_line_id] int NOT NULL,
@@ -1633,6 +1645,9 @@ CREATE TABLE [reconciliations] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_reconciliations]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_reconciliations_bank_statement_lines]
         FOREIGN KEY ([bank_statement_line_id])
         REFERENCES [bank_statement_lines]([id]),
@@ -1642,6 +1657,11 @@ CREATE TABLE [reconciliations] (
         REFERENCES [journal_lines]([id])
 );
 
+CREATE UNIQUE INDEX [UX_reconciliations_bank_statement_line_id]
+    ON [reconciliations]([bank_statement_line_id]);
+
+CREATE UNIQUE INDEX [UX_reconciliations_journal_line_id]
+    ON [reconciliations]([journal_line_id]);
 
 CREATE TABLE [user_roles] (
     [user_id] int NOT NULL,
