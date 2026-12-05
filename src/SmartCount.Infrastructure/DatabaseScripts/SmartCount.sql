@@ -1134,8 +1134,10 @@ CREATE TABLE [fixed_assets]
         CHECK ([status] IN ('Active', 'Disposed', 'WrittenOff'))
 );
 
-CREATE TABLE [invoices] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+
+CREATE TABLE [invoices]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     -- Relationships
     [accounting_period_id] int NOT NULL,
@@ -1159,6 +1161,10 @@ CREATE TABLE [invoices] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_invoices]
+        PRIMARY KEY ([id]),
+
+    -- Foreign Keys
     CONSTRAINT [FK_invoices_accounting_periods]
         FOREIGN KEY ([accounting_period_id])
         REFERENCES [accounting_periods]([id]),
@@ -1166,6 +1172,14 @@ CREATE TABLE [invoices] (
     CONSTRAINT [FK_invoices_clients]
         FOREIGN KEY ([client_id])
         REFERENCES [clients]([id]),
+
+    -- Unique Constraints
+    CONSTRAINT [UQ_invoices_period_number]
+        UNIQUE ([accounting_period_id], [invoice_number]),
+
+    -- Check Constraints
+    CONSTRAINT [CK_invoices_invoice_number]
+        CHECK (LEN(LTRIM(RTRIM([invoice_number]))) > 0),
 
     CONSTRAINT [CK_invoices_dates]
         CHECK ([due_date] >= [issue_date]),
@@ -1179,7 +1193,6 @@ CREATE TABLE [invoices] (
             'Cancelled'
         ))
 );
-
 
 CREATE TABLE [invoice_lines] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
