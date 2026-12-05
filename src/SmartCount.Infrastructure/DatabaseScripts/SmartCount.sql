@@ -1019,14 +1019,14 @@ CREATE TABLE [budget_lines]
 );
 
 
-CREATE TABLE [client_payments] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
-
+CREATE TABLE [client_payments]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
     [accounting_period_id] int NOT NULL,
     [client_id] int NOT NULL,
 
     [payment_date] date NOT NULL,
-    [amount] decimal(14,2) NOT NULL,
+    [amount] decimal(18,4) NOT NULL,
     [reference_number] nvarchar(36) NULL,
 
     -- BaseEntity
@@ -1041,6 +1041,9 @@ CREATE TABLE [client_payments] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_client_payments]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_client_payments_accounting_periods]
         FOREIGN KEY ([accounting_period_id])
         REFERENCES [accounting_periods]([id]),
@@ -1050,21 +1053,33 @@ CREATE TABLE [client_payments] (
         REFERENCES [clients]([id]),
 
     CONSTRAINT [CK_client_payments_amount]
-        CHECK ([amount] > 0)
+        CHECK ([amount] > 0),
+
+    CONSTRAINT [CK_client_payments_reference_number]
+        CHECK (
+            [reference_number] IS NULL
+            OR LEN(LTRIM(RTRIM([reference_number]))) > 0
+        )
 );
 
+CREATE INDEX [IX_client_payments_accounting_period_id]
+    ON [client_payments]([accounting_period_id]);
 
-CREATE TABLE [fixed_assets] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE INDEX [IX_client_payments_client_id]
+    ON [client_payments]([client_id]);
+
+CREATE TABLE [fixed_assets]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     -- Fixed Asset Properties
-    [acquisition_cost] decimal(14,2) NOT NULL,
+    [acquisition_cost] decimal(18,4) NOT NULL,
     [acquisition_date] date NOT NULL,
     [asset_category_id] int NOT NULL,
     [code] nvarchar(9) NOT NULL,
     [company_id] int NOT NULL,
     [name] nvarchar(120) NOT NULL,
-    [salvage_value] decimal(14,2) NOT NULL,
+    [salvage_value] decimal(18,4) NOT NULL,
     [status] nvarchar(12) NOT NULL,
 
     -- Base Properties
@@ -1079,12 +1094,17 @@ CREATE TABLE [fixed_assets] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_fixed_assets]
+        PRIMARY KEY ([id]),
+
     -- Foreign Keys
     CONSTRAINT [FK_fixed_assets_companies]
-        FOREIGN KEY ([company_id]) REFERENCES [companies]([id]),
+        FOREIGN KEY ([company_id])
+        REFERENCES [companies]([id]),
 
     CONSTRAINT [FK_fixed_assets_asset_categories]
-        FOREIGN KEY ([asset_category_id]) REFERENCES [asset_categories]([id]),
+        FOREIGN KEY ([asset_category_id])
+        REFERENCES [asset_categories]([id]),
 
     -- Unique Constraints
     CONSTRAINT [UQ_fixed_assets_company_code]
@@ -1104,12 +1124,15 @@ CREATE TABLE [fixed_assets] (
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0),
 
     CONSTRAINT [CK_fixed_assets_code]
-        CHECK (LEN(LTRIM(RTRIM([code]))) > 0),
+        CHECK (
+            LEN(LTRIM(RTRIM([code]))) > 0
+            AND [code] = UPPER([code])
+            AND [code] NOT LIKE '%[^A-Z0-9_]%'
+        ),
 
     CONSTRAINT [CK_fixed_assets_status]
         CHECK ([status] IN ('Active', 'Disposed', 'WrittenOff'))
 );
-
 
 CREATE TABLE [invoices] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
