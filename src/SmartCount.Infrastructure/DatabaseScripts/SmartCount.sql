@@ -1305,8 +1305,9 @@ CREATE TABLE [journals]
         CHECK (LEN(LTRIM(RTRIM([name]))) > 0)
 );
 
-CREATE TABLE [projects] (
-    [id] int IDENTITY(1,1) PRIMARY KEY,
+CREATE TABLE [projects]
+(
+    [id] int IDENTITY(1,1) NOT NULL,
 
     [company_id] int NOT NULL,
 
@@ -1318,9 +1319,11 @@ CREATE TABLE [projects] (
 
     [is_active] bit NOT NULL DEFAULT 1,
 
+    -- BaseEntity
     [is_deleted] bit NOT NULL DEFAULT 0,
     [row_version] rowversion NOT NULL,
 
+    -- AuditableEntity
     [created_by_id] int NULL,
     [created_on] datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
     [updated_by_id] int NULL,
@@ -1328,19 +1331,29 @@ CREATE TABLE [projects] (
     [deleted_by_id] int NULL,
     [deleted_on] datetime2 NULL,
 
+    CONSTRAINT [PK_projects]
+        PRIMARY KEY ([id]),
+
     CONSTRAINT [FK_projects_companies]
-        FOREIGN KEY ([company_id]) REFERENCES [companies]([id]),
+        FOREIGN KEY ([company_id])
+        REFERENCES [companies]([id]),
+
+    CONSTRAINT [UQ_projects_company_code]
+        UNIQUE ([company_id], [code]),
 
     CONSTRAINT [CK_projects_dates]
         CHECK ([end_date] >= [start_date]),
 
     CONSTRAINT [CK_projects_code]
-        CHECK (LEN(TRIM([code])) > 0),
+        CHECK (
+            LEN(LTRIM(RTRIM([code]))) > 0
+            AND [code] = UPPER([code])
+            AND [code] NOT LIKE '%[^A-Z0-9_]%'
+        ),
 
     CONSTRAINT [CK_projects_name]
-        CHECK (LEN(TRIM([name])) > 0)
+        CHECK (LEN(LTRIM(RTRIM([name]))) > 0)
 );
-
 
 CREATE TABLE [roles] (
     [id] int IDENTITY(1,1) PRIMARY KEY,
