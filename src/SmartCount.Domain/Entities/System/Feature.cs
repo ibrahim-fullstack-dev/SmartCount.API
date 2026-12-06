@@ -1,12 +1,11 @@
 ﻿
 using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.System;
 
-public class Feature
+public class Feature: BaseEntity
 {
-    public int Id { get; private set; }
-
     public string Code { get; private set; } = null!;
 
     public string Name { get; private set; } = null!;

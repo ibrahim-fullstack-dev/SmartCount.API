@@ -1,10 +1,10 @@
 ﻿using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.System;
 
-public class Currency
+public class Currency: AuditableEntity
 {
-    public int Id { get; private set; }
     public string Code { get; private set; } = null!;
     public string NameAr { get; private set; } = null!;
     public string NameEn { get; private set; } = null!;
