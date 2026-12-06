@@ -2,7 +2,6 @@
 using SmartCount.Domain.Common;
 using SmartCount.Domain.Common.Entities;
 using SmartCount.Domain.Entities.Accounting;
-using SmartCount.Domain.Entities.Bills;
 
 namespace SmartCount.Domain.Entities.Bills;
 

@@ -138,9 +138,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("account_group_id");
 
-                    b.Property<int>("AccountGroupId1")
-                        .HasColumnType("int");
-
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -211,8 +208,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountGroupId")
                         .HasDatabaseName("IX_accounts_account_group_id");
-
-                    b.HasIndex("AccountGroupId1");
 
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
@@ -475,9 +470,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("fiscal_year_id");
 
-                    b.Property<int>("FiscalYearId1")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsClosed")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -515,8 +507,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FiscalYearId1");
-
                     b.HasIndex("FiscalYearId", "PeriodNumber")
                         .IsUnique()
                         .HasDatabaseName("UQ_accounting_periods_fiscal_year_period_number");
@@ -547,9 +537,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("CompanyId")
                         .HasColumnType("int")
                         .HasColumnName("company_id");
-
-                    b.Property<int>("CompanyId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -597,8 +584,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnName("updated_on");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("CompanyId1");
 
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
@@ -709,9 +694,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("company_id");
 
-                    b.Property<int>("CompanyId1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
                         .HasColumnName("created_by_id");
@@ -765,8 +747,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CompanyId1");
-
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
                         .HasDatabaseName("UQ_journals_company_code");
@@ -790,9 +770,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("AccountingPeriodId")
                         .HasColumnType("int")
                         .HasColumnName("accounting_period_id");
-
-                    b.Property<int>("AccountingPeriodId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int");
@@ -822,9 +799,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("JournalId")
                         .HasColumnType("int")
                         .HasColumnName("journal_id");
-
-                    b.Property<int>("JournalId1")
-                        .HasColumnType("int");
 
                     b.Property<DateTime?>("PostingDate")
                         .HasColumnType("date")
@@ -858,12 +832,8 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.HasIndex("AccountingPeriodId")
                         .HasDatabaseName("IX_journal_entries_accounting_period_id");
 
-                    b.HasIndex("AccountingPeriodId1");
-
                     b.HasIndex("JournalId")
                         .HasDatabaseName("IX_journal_entries_journal_id");
-
-                    b.HasIndex("JournalId1");
 
                     b.ToTable("journal_entries", null, t =>
                         {
@@ -890,15 +860,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("account_id");
 
-                    b.Property<int>("AccountId1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("CostCenterId")
                         .HasColumnType("int")
                         .HasColumnName("cost_center_id");
-
-                    b.Property<int?>("CostCenterId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -948,9 +912,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("journal_entry_id");
 
-                    b.Property<int>("JournalEntryId1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("ProjectId")
                         .HasColumnType("int")
                         .HasColumnName("project_id");
@@ -979,16 +940,10 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.HasIndex("AccountId")
                         .HasDatabaseName("IX_journal_lines_account_id");
 
-                    b.HasIndex("AccountId1");
-
                     b.HasIndex("CostCenterId");
-
-                    b.HasIndex("CostCenterId1");
 
                     b.HasIndex("JournalEntryId")
                         .HasDatabaseName("IX_journal_lines_journal_entry_id");
-
-                    b.HasIndex("JournalEntryId1");
 
                     b.HasIndex("ProjectId");
 
@@ -1014,9 +969,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("AssetAccountId")
                         .HasColumnType("int")
                         .HasColumnName("asset_account_id");
-
-                    b.Property<int>("AssetAccountId1")
-                        .HasColumnType("int");
 
                     b.Property<int>("CompanyId")
                         .HasColumnType("int")
@@ -1044,9 +996,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("depreciation_account_id");
 
-                    b.Property<int>("DepreciationAccountId1")
-                        .HasColumnType("int");
-
                     b.Property<string>("DepreciationMethod")
                         .IsRequired()
                         .HasMaxLength(36)
@@ -1056,9 +1005,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("ExpenseAccountId")
                         .HasColumnType("int")
                         .HasColumnName("expense_account_id");
-
-                    b.Property<int>("ExpenseAccountId1")
-                        .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -1095,15 +1041,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AssetAccountId");
 
-                    b.HasIndex("AssetAccountId1");
-
                     b.HasIndex("DepreciationAccountId");
 
-                    b.HasIndex("DepreciationAccountId1");
-
                     b.HasIndex("ExpenseAccountId");
-
-                    b.HasIndex("ExpenseAccountId1");
 
                     b.HasIndex("CompanyId", "Name")
                         .IsUnique()
@@ -1159,9 +1099,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("fixed_asset_id");
 
-                    b.Property<int>("FixedAssetId1")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -1171,9 +1108,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("JournalEntryId")
                         .HasColumnType("int")
                         .HasColumnName("journal_entry_id");
-
-                    b.Property<int>("JournalEntryId1")
-                        .HasColumnType("int");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -1195,13 +1129,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.HasIndex("FixedAssetId")
                         .HasDatabaseName("IX_depreciations_fixed_asset_id");
 
-                    b.HasIndex("FixedAssetId1");
-
                     b.HasIndex("JournalEntryId")
                         .IsUnique()
                         .HasDatabaseName("UX_depreciations_journal_entry_id");
-
-                    b.HasIndex("JournalEntryId1");
 
                     b.ToTable("depreciations", null, t =>
                         {
@@ -1231,9 +1161,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("asset_category_id");
 
-                    b.Property<int>("AssetCategoryId1")
-                        .HasColumnType("int");
-
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(9)
@@ -1243,9 +1170,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("CompanyId")
                         .HasColumnType("int")
                         .HasColumnName("company_id");
-
-                    b.Property<int>("CompanyId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -1307,10 +1231,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AssetCategoryId");
 
-                    b.HasIndex("AssetCategoryId1");
-
-                    b.HasIndex("CompanyId1");
-
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
                         .HasDatabaseName("UQ_fixed_assets_company_code");
@@ -1342,9 +1262,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("account_id");
 
-                    b.Property<int>("AccountId1")
-                        .HasColumnType("int");
-
                     b.Property<string>("AccountNumber")
                         .IsRequired()
                         .HasMaxLength(36)
@@ -1361,9 +1278,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("company_id");
 
-                    b.Property<int>("CompanyId1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
                         .HasColumnName("created_by_id");
@@ -1377,9 +1291,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("CurrencyId")
                         .HasColumnType("int")
                         .HasColumnName("currency_id");
-
-                    b.Property<int>("CurrencyId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("DeletedById")
                         .HasColumnType("int")
@@ -1421,17 +1332,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UX_bank_accounts_account_id");
 
-                    b.HasIndex("AccountId1");
-
                     b.HasIndex("CompanyId")
                         .HasDatabaseName("IX_bank_accounts_company_id");
 
-                    b.HasIndex("CompanyId1");
-
                     b.HasIndex("CurrencyId")
                         .HasDatabaseName("IX_bank_accounts_currency_id");
-
-                    b.HasIndex("CurrencyId1");
 
                     b.ToTable("bank_accounts", null, t =>
                         {
@@ -1551,9 +1456,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("bank_statement_id");
 
-                    b.Property<int>("BankStatementId1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
                         .HasColumnName("created_by_id");
@@ -1617,8 +1519,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.HasIndex("BankStatementId")
                         .HasDatabaseName("IX_bank_statement_lines_bank_statement_id");
 
-                    b.HasIndex("BankStatementId1");
-
                     b.ToTable("bank_statement_lines", null, t =>
                         {
                             t.HasCheckConstraint("CK_bank_statement_lines_description", "LEN(LTRIM(RTRIM([description]))) > 0");
@@ -1639,9 +1539,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("BankStatementLineId")
                         .HasColumnType("int")
                         .HasColumnName("bank_statement_line_id");
-
-                    b.Property<int>("BankStatementLineId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -1671,9 +1568,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("journal_line_id");
 
-                    b.Property<int>("JournalLineId1")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("ReconciliationDate")
                         .HasColumnType("date")
                         .HasColumnName("reconciliation_date");
@@ -1699,13 +1593,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UX_reconciliations_bank_statement_line_id");
 
-                    b.HasIndex("BankStatementLineId1");
-
                     b.HasIndex("JournalLineId")
                         .IsUnique()
                         .HasDatabaseName("UX_reconciliations_journal_line_id");
-
-                    b.HasIndex("JournalLineId1");
 
                     b.ToTable("reconciliations", (string)null);
                 });
@@ -1722,9 +1612,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("AccountingPeriodId")
                         .HasColumnType("int")
                         .HasColumnName("accounting_period_id");
-
-                    b.Property<int>("AccountingPeriodId1")
-                        .HasColumnType("int");
 
                     b.Property<string>("BillNumber")
                         .IsRequired()
@@ -1783,9 +1670,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("supplier_id");
 
-                    b.Property<int>("SupplierId1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("UpdatedById")
                         .HasColumnType("int")
                         .HasColumnName("updated_by_id");
@@ -1796,11 +1680,7 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AccountingPeriodId1");
-
                     b.HasIndex("SupplierId");
-
-                    b.HasIndex("SupplierId1");
 
                     b.HasIndex("AccountingPeriodId", "BillNumber")
                         .IsUnique()
@@ -1829,9 +1709,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("account_id");
 
-                    b.Property<int>("AccountId1")
-                        .HasColumnType("int");
-
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)")
@@ -1840,9 +1717,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("BillId")
                         .HasColumnType("int")
                         .HasColumnName("bill_id");
-
-                    b.Property<int>("BillId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -1919,12 +1793,8 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.HasIndex("AccountId1");
-
                     b.HasIndex("BillId")
                         .HasDatabaseName("IX_bill_lines_bill_id");
-
-                    b.HasIndex("BillId1");
 
                     b.HasIndex("TaxRateId");
 
@@ -1957,9 +1827,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("company_id");
 
-                    b.Property<int>("CompanyId1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
                         .HasColumnName("created_by_id");
@@ -1981,9 +1848,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("FiscalYearId")
                         .HasColumnType("int")
                         .HasColumnName("fiscal_year_id");
-
-                    b.Property<int>("FiscalYearId1")
-                        .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -2014,12 +1878,8 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CompanyId1");
-
                     b.HasIndex("FiscalYearId")
                         .HasDatabaseName("IX_budgets_fiscal_year_id");
-
-                    b.HasIndex("FiscalYearId1");
 
                     b.HasIndex("CompanyId", "FiscalYearId", "Name")
                         .IsUnique()
@@ -2043,15 +1903,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("account_id");
 
-                    b.Property<int>("AccountId1")
-                        .HasColumnType("int");
-
                     b.Property<int>("AccountingPeriodId")
                         .HasColumnType("int")
                         .HasColumnName("accounting_period_id");
-
-                    b.Property<int>("AccountingPeriodId1")
-                        .HasColumnType("int");
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
@@ -2061,9 +1915,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("BudgetId")
                         .HasColumnType("int")
                         .HasColumnName("budget_id");
-
-                    b.Property<int>("BudgetId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -2109,13 +1960,7 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.HasIndex("AccountId1");
-
                     b.HasIndex("AccountingPeriodId");
-
-                    b.HasIndex("AccountingPeriodId1");
-
-                    b.HasIndex("BudgetId1");
 
                     b.HasIndex("BudgetId", "AccountId", "AccountingPeriodId")
                         .IsUnique()
@@ -2233,9 +2078,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("accounting_period_id");
 
-                    b.Property<int>("AccountingPeriodId1")
-                        .HasColumnType("int");
-
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)")
@@ -2244,9 +2086,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("ClientId")
                         .HasColumnType("int")
                         .HasColumnName("client_id");
-
-                    b.Property<int>("ClientId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -2301,12 +2140,8 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.HasIndex("AccountingPeriodId")
                         .HasDatabaseName("IX_client_payments_accounting_period_id");
 
-                    b.HasIndex("AccountingPeriodId1");
-
                     b.HasIndex("ClientId")
                         .HasDatabaseName("IX_client_payments_client_id");
-
-                    b.HasIndex("ClientId1");
 
                     b.ToTable("client_payments", null, t =>
                         {
@@ -2329,15 +2164,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("accounting_period_id");
 
-                    b.Property<int>("AccountingPeriodId1")
-                        .HasColumnType("int");
-
                     b.Property<int>("ClientId")
                         .HasColumnType("int")
                         .HasColumnName("client_id");
-
-                    b.Property<int>("ClientId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -2400,11 +2229,7 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AccountingPeriodId1");
-
                     b.HasIndex("ClientId");
-
-                    b.HasIndex("ClientId1");
 
                     b.HasIndex("AccountingPeriodId", "InvoiceNumber")
                         .IsUnique()
@@ -2432,9 +2257,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("AccountId")
                         .HasColumnType("int")
                         .HasColumnName("account_id");
-
-                    b.Property<int>("AccountId1")
-                        .HasColumnType("int");
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
@@ -2468,9 +2290,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("InvoiceId")
                         .HasColumnType("int")
                         .HasColumnName("invoice_id");
-
-                    b.Property<int>("InvoiceId1")
-                        .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -2523,12 +2342,8 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.HasIndex("AccountId1");
-
                     b.HasIndex("InvoiceId")
                         .HasDatabaseName("IX_invoice_lines_invoice_id");
-
-                    b.HasIndex("InvoiceId1");
 
                     b.HasIndex("TaxRateId");
 
@@ -2654,21 +2469,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("currency_id");
 
-                    b.Property<int>("CompanyId1")
-                        .HasColumnType("int");
-
-                    b.Property<int>("CurrencyId1")
-                        .HasColumnType("int");
-
                     b.HasKey("CompanyId", "CurrencyId")
                         .HasName("PK_company_currencies");
 
-                    b.HasIndex("CompanyId1");
-
                     b.HasIndex("CurrencyId")
                         .HasDatabaseName("IX_company_currencies_currency_id");
-
-                    b.HasIndex("CurrencyId1");
 
                     b.ToTable("company_currencies", (string)null);
                 });
@@ -2691,9 +2496,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("CompanyId")
                         .HasColumnType("int")
                         .HasColumnName("company_id");
-
-                    b.Property<int>("CompanyId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -2756,8 +2558,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CompanyId1");
-
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
                         .HasDatabaseName("UQ_projects_company_code");
@@ -2789,9 +2589,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("CompanyId")
                         .HasColumnType("int")
                         .HasColumnName("company_id");
-
-                    b.Property<int>("CompanyId1")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
@@ -2864,8 +2661,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.HasIndex("CompanyId")
                         .HasDatabaseName("IX_suppliers_company_id");
 
-                    b.HasIndex("CompanyId1");
-
                     b.ToTable("suppliers", null, t =>
                         {
                             t.HasCheckConstraint("CK_suppliers_email", "[email] IS NULL OR LEN(LTRIM(RTRIM([email]))) > 0");
@@ -2891,9 +2686,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("AccountingPeriodId")
                         .HasColumnType("int")
                         .HasColumnName("accounting_period_id");
-
-                    b.Property<int>("AccountingPeriodId1")
-                        .HasColumnType("int");
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
@@ -2944,9 +2736,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("supplier_id");
 
-                    b.Property<int>("SupplierId1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("UpdatedById")
                         .HasColumnType("int")
                         .HasColumnName("updated_by_id");
@@ -2962,12 +2751,8 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.HasIndex("AccountingPeriodId")
                         .HasDatabaseName("IX_supplier_payments_accounting_period_id");
 
-                    b.HasIndex("AccountingPeriodId1");
-
                     b.HasIndex("SupplierId")
                         .HasDatabaseName("IX_supplier_payments_supplier_id");
-
-                    b.HasIndex("SupplierId1");
 
                     b.ToTable("supplier_payments", null, t =>
                         {
@@ -3156,9 +2941,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("company_id");
 
-                    b.Property<int>("CompanyId1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int")
                         .HasColumnName("created_by_id");
@@ -3219,8 +3001,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompanyId")
                         .HasDatabaseName("IX_tax_rates_company_id");
-
-                    b.HasIndex("CompanyId1");
 
                     b.ToTable("tax_rates", null, t =>
                         {
@@ -3322,9 +3102,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("feature_id");
 
-                    b.Property<int>("FeatureId1")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsEnabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -3339,18 +3116,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("plan_id");
 
-                    b.Property<int>("PlanId1")
-                        .HasColumnType("int");
-
                     b.HasKey("Id")
                         .HasName("PK_plan_features");
 
                     b.HasIndex("FeatureId")
                         .HasDatabaseName("IX_plan_features_feature_id");
-
-                    b.HasIndex("FeatureId1");
-
-                    b.HasIndex("PlanId1");
 
                     b.HasIndex("PlanId", "FeatureId")
                         .IsUnique()
@@ -3390,9 +3160,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("currency_id");
 
-                    b.Property<int>("CurrencyId1")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("CurrentPeriodEnd")
                         .HasColumnType("datetime2")
                         .HasColumnName("current_period_end");
@@ -3404,9 +3171,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.Property<int>("PlanId")
                         .HasColumnType("int")
                         .HasColumnName("plan_id");
-
-                    b.Property<int>("PlanId1")
-                        .HasColumnType("int");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 4)
@@ -3427,9 +3191,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("tenant_id");
 
-                    b.Property<int>("TenantId1")
-                        .HasColumnType("int");
-
                     b.Property<DateTime?>("TrialEndsOn")
                         .HasColumnType("datetime2")
                         .HasColumnName("trial_ends_on");
@@ -3439,18 +3200,12 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CurrencyId");
 
-                    b.HasIndex("CurrencyId1");
-
                     b.HasIndex("PlanId");
-
-                    b.HasIndex("PlanId1");
 
                     b.HasIndex("TenantId")
                         .IsUnique()
                         .HasDatabaseName("UX_subscriptions_tenant_current")
-                        .HasFilter("[status] NOT IN ('Cancelled', 'Expired')");
-
-                    b.HasIndex("TenantId1");
+                        .HasFilter("[status] <> 'Cancelled' AND [status] <> 'Expired'");
 
                     b.ToTable("subscriptions", null, t =>
                         {
@@ -3753,18 +3508,12 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Accounting.Account", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountGroup", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountGroup", "AccountGroup")
                         .WithMany()
                         .HasForeignKey("AccountGroupId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_accounts_account_groups");
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountGroup", "AccountGroup")
-                        .WithMany()
-                        .HasForeignKey("AccountGroupId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
                         .WithMany()
@@ -3810,16 +3559,10 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Accounting.AccountingPeriod", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.FiscalYear", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.FiscalYear", "FiscalYear")
                         .WithMany()
                         .HasForeignKey("FiscalYearId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.FiscalYear", "FiscalYear")
-                        .WithMany()
-                        .HasForeignKey("FiscalYearId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("FiscalYear");
@@ -3827,16 +3570,10 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Accounting.CostCenter", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
+                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Company");
@@ -3853,16 +3590,10 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Accounting.Journal", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
+                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Company");
@@ -3870,31 +3601,19 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Accounting.JournalEntry", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
                         .WithMany()
                         .HasForeignKey("AccountingPeriodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_journal_entries_accounting_periods");
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
-                        .WithMany()
-                        .HasForeignKey("AccountingPeriodId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Journal", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.Journal", "Journal")
                         .WithMany()
                         .HasForeignKey("JournalId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_journal_entries_journals");
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Journal", "Journal")
-                        .WithMany()
-                        .HasForeignKey("JournalId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("AccountingPeriod");
 
@@ -3903,41 +3622,25 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Accounting.JournalLine", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
                         .WithMany()
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_journal_lines_accounts");
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
-                        .WithMany()
-                        .HasForeignKey("AccountId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.CostCenter", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.CostCenter", "CostCenter")
                         .WithMany()
                         .HasForeignKey("CostCenterId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_journal_lines_cost_centers");
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.CostCenter", "CostCenter")
-                        .WithMany()
-                        .HasForeignKey("CostCenterId1");
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.JournalEntry", null)
-                        .WithMany()
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.JournalEntry", "JournalEntry")
+                        .WithMany("JournalLines")
                         .HasForeignKey("JournalEntryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_journal_lines_journal_entries");
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.JournalEntry", "JournalEntry")
-                        .WithMany("JournalLines")
-                        .HasForeignKey("JournalEntryId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.HasOne("SmartCount.Domain.Entities.Projects.Project", null)
                         .WithMany()
@@ -3960,18 +3663,12 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Assets.AssetCategory", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "AssetAccount")
                         .WithMany()
                         .HasForeignKey("AssetAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_asset_categories_asset_accounts");
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "AssetAccount")
-                        .WithMany()
-                        .HasForeignKey("AssetAccountId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
                         .WithMany()
@@ -3980,31 +3677,19 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_asset_categories_companies");
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "DepreciationAccount")
                         .WithMany()
                         .HasForeignKey("DepreciationAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_asset_categories_depreciation_accounts");
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "DepreciationAccount")
-                        .WithMany()
-                        .HasForeignKey("DepreciationAccountId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "ExpenseAccount")
                         .WithMany()
                         .HasForeignKey("ExpenseAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_asset_categories_expense_accounts");
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "ExpenseAccount")
-                        .WithMany()
-                        .HasForeignKey("ExpenseAccountId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("AssetAccount");
 
@@ -4015,31 +3700,19 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Assets.Depreciation", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Assets.FixedAsset", null)
+                    b.HasOne("SmartCount.Domain.Entities.Assets.FixedAsset", "FixedAsset")
                         .WithMany()
                         .HasForeignKey("FixedAssetId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_depreciations_fixed_assets");
 
-                    b.HasOne("SmartCount.Domain.Entities.Assets.FixedAsset", "FixedAsset")
-                        .WithMany()
-                        .HasForeignKey("FixedAssetId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.JournalEntry", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.JournalEntry", "JournalEntry")
                         .WithMany()
                         .HasForeignKey("JournalEntryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_depreciations_journal_entries");
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.JournalEntry", "JournalEntry")
-                        .WithMany()
-                        .HasForeignKey("JournalEntryId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("FixedAsset");
 
@@ -4048,28 +3721,16 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Assets.FixedAsset", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Assets.AssetCategory", null)
+                    b.HasOne("SmartCount.Domain.Entities.Assets.AssetCategory", "AssetCategory")
                         .WithMany()
                         .HasForeignKey("AssetCategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Assets.AssetCategory", "AssetCategory")
-                        .WithMany()
-                        .HasForeignKey("AssetCategoryId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
+                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("AssetCategory");
@@ -4079,40 +3740,22 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Banking.BankAccount", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
                         .WithMany()
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
-                        .WithMany()
-                        .HasForeignKey("AccountId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
+                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.System.Currency", null)
+                    b.HasOne("SmartCount.Domain.Entities.System.Currency", "Currency")
                         .WithMany()
                         .HasForeignKey("CurrencyId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.System.Currency", "Currency")
-                        .WithMany()
-                        .HasForeignKey("CurrencyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Account");
@@ -4133,16 +3776,10 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Banking.BankStatementLine", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Banking.BankStatement", null)
+                    b.HasOne("SmartCount.Domain.Entities.Banking.BankStatement", "BankStatement")
                         .WithMany()
                         .HasForeignKey("BankStatementId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Banking.BankStatement", "BankStatement")
-                        .WithMany()
-                        .HasForeignKey("BankStatementId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("BankStatement");
@@ -4150,31 +3787,19 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Banking.Reconciliation", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Banking.BankStatementLine", null)
+                    b.HasOne("SmartCount.Domain.Entities.Banking.BankStatementLine", "BankStatementLine")
                         .WithOne()
                         .HasForeignKey("SmartCount.Domain.Entities.Banking.Reconciliation", "BankStatementLineId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_reconciliations_bank_statement_lines");
 
-                    b.HasOne("SmartCount.Domain.Entities.Banking.BankStatementLine", "BankStatementLine")
-                        .WithMany()
-                        .HasForeignKey("BankStatementLineId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.JournalLine", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.JournalLine", "JournalLine")
                         .WithOne()
                         .HasForeignKey("SmartCount.Domain.Entities.Banking.Reconciliation", "JournalLineId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_reconciliations_journal_lines");
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.JournalLine", "JournalLine")
-                        .WithMany()
-                        .HasForeignKey("JournalLineId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("BankStatementLine");
 
@@ -4183,31 +3808,19 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Bills.Bill", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
                         .WithMany()
                         .HasForeignKey("AccountingPeriodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_bills_accounting_periods");
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
-                        .WithMany()
-                        .HasForeignKey("AccountingPeriodId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Suppliers.Supplier", null)
+                    b.HasOne("SmartCount.Domain.Entities.Suppliers.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_bills_suppliers");
-
-                    b.HasOne("SmartCount.Domain.Entities.Suppliers.Supplier", "Supplier")
-                        .WithMany()
-                        .HasForeignKey("SupplierId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("AccountingPeriod");
 
@@ -4216,31 +3829,19 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Bills.BillLine", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
                         .WithMany()
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_bill_lines_accounts");
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
-                        .WithMany()
-                        .HasForeignKey("AccountId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Bills.Bill", null)
-                        .WithMany()
+                    b.HasOne("SmartCount.Domain.Entities.Bills.Bill", "Bill")
+                        .WithMany("BillLines")
                         .HasForeignKey("BillId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_bill_lines_bills");
-
-                    b.HasOne("SmartCount.Domain.Entities.Bills.Bill", "Bill")
-                        .WithMany("BillLines")
-                        .HasForeignKey("BillId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.HasOne("SmartCount.Domain.Entities.Taxation.TaxRate", null)
                         .WithMany()
@@ -4255,28 +3856,16 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Budgeting.Budget", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
+                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.FiscalYear", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.FiscalYear", "FiscalYear")
                         .WithMany()
                         .HasForeignKey("FiscalYearId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.FiscalYear", "FiscalYear")
-                        .WithMany()
-                        .HasForeignKey("FiscalYearId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Company");
@@ -4286,40 +3875,22 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Budgeting.BudgetLine", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
                         .WithMany()
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
-                        .WithMany()
-                        .HasForeignKey("AccountId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
                         .WithMany()
                         .HasForeignKey("AccountingPeriodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
-                        .WithMany()
-                        .HasForeignKey("AccountingPeriodId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Budgeting.Budget", null)
-                        .WithMany()
-                        .HasForeignKey("BudgetId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("SmartCount.Domain.Entities.Budgeting.Budget", "Budget")
                         .WithMany("BudgetLines")
-                        .HasForeignKey("BudgetId1")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("BudgetId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Account");
@@ -4340,28 +3911,16 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Clients.ClientPayment", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
                         .WithMany()
                         .HasForeignKey("AccountingPeriodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
-                        .WithMany()
-                        .HasForeignKey("AccountingPeriodId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Clients.Client", null)
+                    b.HasOne("SmartCount.Domain.Entities.Clients.Client", "Client")
                         .WithMany()
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Clients.Client", "Client")
-                        .WithMany()
-                        .HasForeignKey("ClientId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("AccountingPeriod");
@@ -4371,28 +3930,16 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Invoices.Invoice", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
                         .WithMany()
                         .HasForeignKey("AccountingPeriodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
-                        .WithMany()
-                        .HasForeignKey("AccountingPeriodId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Clients.Client", null)
+                    b.HasOne("SmartCount.Domain.Entities.Clients.Client", "Client")
                         .WithMany()
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Clients.Client", "Client")
-                        .WithMany()
-                        .HasForeignKey("ClientId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("AccountingPeriod");
@@ -4402,28 +3949,16 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Invoices.InvoiceLine", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
                         .WithMany()
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.Account", "Account")
-                        .WithMany()
-                        .HasForeignKey("AccountId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Invoices.Invoice", null)
-                        .WithMany()
-                        .HasForeignKey("InvoiceId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("SmartCount.Domain.Entities.Invoices.Invoice", "Invoice")
                         .WithMany("InvoiceLines")
-                        .HasForeignKey("InvoiceId1")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("SmartCount.Domain.Entities.Taxation.TaxRate", null)
@@ -4455,31 +3990,19 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Organization.CompanyCurrency", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
+                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_company_currencies_companies");
 
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.System.Currency", null)
-                        .WithMany()
-                        .HasForeignKey("CurrencyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("FK_company_currencies_currencies");
-
                     b.HasOne("SmartCount.Domain.Entities.System.Currency", "Currency")
                         .WithMany()
-                        .HasForeignKey("CurrencyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_company_currencies_currencies");
 
                     b.Navigation("Company");
 
@@ -4488,16 +4011,10 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Projects.Project", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
+                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Company");
@@ -4505,18 +4022,12 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Suppliers.Supplier", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
+                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_suppliers_companies");
-
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("Company");
                 });
@@ -4529,31 +4040,19 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", null)
+                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
                         .WithMany()
                         .HasForeignKey("AccountingPeriodId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_supplier_payments_accounting_periods");
 
-                    b.HasOne("SmartCount.Domain.Entities.Accounting.AccountingPeriod", "AccountingPeriod")
-                        .WithMany()
-                        .HasForeignKey("AccountingPeriodId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Suppliers.Supplier", null)
+                    b.HasOne("SmartCount.Domain.Entities.Suppliers.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_supplier_payments_suppliers");
-
-                    b.HasOne("SmartCount.Domain.Entities.Suppliers.Supplier", "Supplier")
-                        .WithMany()
-                        .HasForeignKey("SupplierId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("Account");
 
@@ -4564,18 +4063,12 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Taxation.TaxRate", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", null)
+                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
                         .WithMany()
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_tax_rates_companies");
-
-                    b.HasOne("SmartCount.Domain.Entities.Organization.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("Company");
                 });
@@ -4592,31 +4085,19 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Tenancy.PlanFeature", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.System.Feature", null)
+                    b.HasOne("SmartCount.Domain.Entities.System.Feature", "Feature")
                         .WithMany()
                         .HasForeignKey("FeatureId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_plan_features_features");
 
-                    b.HasOne("SmartCount.Domain.Entities.System.Feature", "Feature")
-                        .WithMany()
-                        .HasForeignKey("FeatureId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Tenancy.Plan", null)
+                    b.HasOne("SmartCount.Domain.Entities.Tenancy.Plan", "Plan")
                         .WithMany()
                         .HasForeignKey("PlanId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_plan_features_plans");
-
-                    b.HasOne("SmartCount.Domain.Entities.Tenancy.Plan", "Plan")
-                        .WithMany()
-                        .HasForeignKey("PlanId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("Feature");
 
@@ -4625,44 +4106,26 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SmartCount.Domain.Entities.Tenancy.Subscription", b =>
                 {
-                    b.HasOne("SmartCount.Domain.Entities.System.Currency", null)
+                    b.HasOne("SmartCount.Domain.Entities.System.Currency", "Currency")
                         .WithMany()
                         .HasForeignKey("CurrencyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_subscriptions_currencies");
 
-                    b.HasOne("SmartCount.Domain.Entities.System.Currency", "Currency")
-                        .WithMany()
-                        .HasForeignKey("CurrencyId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Tenancy.Plan", null)
+                    b.HasOne("SmartCount.Domain.Entities.Tenancy.Plan", "Plan")
                         .WithMany()
                         .HasForeignKey("PlanId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_subscriptions_plans");
 
-                    b.HasOne("SmartCount.Domain.Entities.Tenancy.Plan", "Plan")
-                        .WithMany()
-                        .HasForeignKey("PlanId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SmartCount.Domain.Entities.Tenancy.Tenant", null)
+                    b.HasOne("SmartCount.Domain.Entities.Tenancy.Tenant", "Tenant")
                         .WithMany()
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_subscriptions_tenants");
-
-                    b.HasOne("SmartCount.Domain.Entities.Tenancy.Tenant", "Tenant")
-                        .WithMany()
-                        .HasForeignKey("TenantId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("Currency");
 

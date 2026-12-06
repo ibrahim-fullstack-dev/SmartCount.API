@@ -228,9 +228,7 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     plan_id = table.Column<int>(type: "int", nullable: false),
                     feature_id = table.Column<int>(type: "int", nullable: false),
                     is_enabled = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
-                    limit_value = table.Column<int>(type: "int", nullable: true),
-                    PlanId1 = table.Column<int>(type: "int", nullable: false),
-                    FeatureId1 = table.Column<int>(type: "int", nullable: false)
+                    limit_value = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -243,23 +241,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_plan_features_features_FeatureId1",
-                        column: x => x.FeatureId1,
-                        principalTable: "features",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_plan_features_plans",
                         column: x => x.plan_id,
                         principalTable: "plans",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_plan_features_plans_PlanId1",
-                        column: x => x.PlanId1,
-                        principalTable: "plans",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -271,9 +257,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     tenant_id = table.Column<int>(type: "int", nullable: false),
                     plan_id = table.Column<int>(type: "int", nullable: false),
                     currency_id = table.Column<int>(type: "int", nullable: false),
-                    TenantId1 = table.Column<int>(type: "int", nullable: false),
-                    PlanId1 = table.Column<int>(type: "int", nullable: false),
-                    CurrencyId1 = table.Column<int>(type: "int", nullable: false),
                     status = table.Column<string>(type: "nvarchar(12)", maxLength: 12, nullable: false),
                     price = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     billing_cycle = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
@@ -302,35 +285,17 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_subscriptions_currencies_CurrencyId1",
-                        column: x => x.CurrencyId1,
-                        principalTable: "currencies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_subscriptions_plans",
                         column: x => x.plan_id,
                         principalTable: "plans",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_subscriptions_plans_PlanId1",
-                        column: x => x.PlanId1,
-                        principalTable: "plans",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_subscriptions_tenants",
                         column: x => x.tenant_id,
                         principalTable: "tenants",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_subscriptions_tenants_TenantId1",
-                        column: x => x.TenantId1,
-                        principalTable: "tenants",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -519,9 +484,7 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     company_id = table.Column<int>(type: "int", nullable: false),
-                    currency_id = table.Column<int>(type: "int", nullable: false),
-                    CompanyId1 = table.Column<int>(type: "int", nullable: false),
-                    CurrencyId1 = table.Column<int>(type: "int", nullable: false)
+                    currency_id = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -531,25 +494,13 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         column: x => x.company_id,
                         principalTable: "companies",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_company_currencies_companies_CompanyId1",
-                        column: x => x.CompanyId1,
-                        principalTable: "companies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_company_currencies_currencies",
                         column: x => x.currency_id,
                         principalTable: "currencies",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_company_currencies_currencies_CurrencyId1",
-                        column: x => x.CurrencyId1,
-                        principalTable: "currencies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -561,7 +512,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     company_id = table.Column<int>(type: "int", nullable: false),
                     code = table.Column<string>(type: "nvarchar(9)", maxLength: 9, nullable: false),
                     name = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
-                    CompanyId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -576,12 +526,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_cost_centers", x => x.id);
                     table.CheckConstraint("CK_cost_centers_code", "LEN(TRIM([code])) > 0 AND [code] = UPPER([code]) AND [code] NOT LIKE '%[^A-Z0-9_]%'");
                     table.CheckConstraint("CK_cost_centers_name", "LEN(TRIM([name])) > 0");
-                    table.ForeignKey(
-                        name: "FK_cost_centers_companies_CompanyId1",
-                        column: x => x.CompanyId1,
-                        principalTable: "companies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_cost_centers_companies_company_id",
                         column: x => x.company_id,
@@ -631,7 +575,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     code = table.Column<string>(type: "nvarchar(9)", maxLength: 9, nullable: false),
                     name = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
                     is_active = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
-                    CompanyId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -646,12 +589,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_journals", x => x.id);
                     table.CheckConstraint("CK_journals_code", "LEN(LTRIM(RTRIM([code]))) > 0 AND [code] = UPPER([code]) AND [code] NOT LIKE '%[^A-Z0-9_]%'");
                     table.CheckConstraint("CK_journals_name", "LEN(LTRIM(RTRIM([name]))) > 0");
-                    table.ForeignKey(
-                        name: "FK_journals_companies_CompanyId1",
-                        column: x => x.CompanyId1,
-                        principalTable: "companies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_journals_companies_company_id",
                         column: x => x.company_id,
@@ -672,7 +609,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     start_date = table.Column<DateTime>(type: "date", nullable: false),
                     end_date = table.Column<DateTime>(type: "date", nullable: false),
                     is_active = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
-                    CompanyId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -688,12 +624,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.CheckConstraint("CK_projects_code", "LEN(LTRIM(RTRIM([code]))) > 0 AND [code] = UPPER([code]) AND [code] NOT LIKE '%[^A-Z0-9_]%'");
                     table.CheckConstraint("CK_projects_dates", "[end_date] >= [start_date]");
                     table.CheckConstraint("CK_projects_name", "LEN(LTRIM(RTRIM([name]))) > 0");
-                    table.ForeignKey(
-                        name: "FK_projects_companies_CompanyId1",
-                        column: x => x.CompanyId1,
-                        principalTable: "companies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_projects_companies_company_id",
                         column: x => x.company_id,
@@ -715,7 +645,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     phone = table.Column<string>(type: "nvarchar(24)", maxLength: 24, nullable: true),
                     tax_number = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
                     is_active = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
-                    CompanyId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -737,12 +666,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalTable: "companies",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_suppliers_companies_CompanyId1",
-                        column: x => x.CompanyId1,
-                        principalTable: "companies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -755,7 +678,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     name = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
                     rate = table.Column<decimal>(type: "decimal(7,4)", precision: 7, scale: 4, nullable: false),
                     is_active = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
-                    CompanyId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -776,12 +698,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalTable: "companies",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_tax_rates_companies_CompanyId1",
-                        column: x => x.CompanyId1,
-                        principalTable: "companies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -841,7 +757,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     start_date = table.Column<DateTime>(type: "date", nullable: false),
                     end_date = table.Column<DateTime>(type: "date", nullable: false),
                     is_closed = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    FiscalYearId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -856,12 +771,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_accounting_periods", x => x.id);
                     table.CheckConstraint("CK_accounting_periods_date_range", "[end_date] >= [start_date]");
                     table.CheckConstraint("CK_accounting_periods_period_number", "[period_number] > 0");
-                    table.ForeignKey(
-                        name: "FK_accounting_periods_fiscal_years_FiscalYearId1",
-                        column: x => x.FiscalYearId1,
-                        principalTable: "fiscal_years",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_accounting_periods_fiscal_years_fiscal_year_id",
                         column: x => x.fiscal_year_id,
@@ -879,8 +788,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     company_id = table.Column<int>(type: "int", nullable: false),
                     fiscal_year_id = table.Column<int>(type: "int", nullable: false),
                     name = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
-                    CompanyId1 = table.Column<int>(type: "int", nullable: false),
-                    FiscalYearId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -895,23 +802,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_budgets", x => x.id);
                     table.CheckConstraint("CK_budgets_name", "LEN(TRIM([name])) > 0");
                     table.ForeignKey(
-                        name: "FK_budgets_companies_CompanyId1",
-                        column: x => x.CompanyId1,
-                        principalTable: "companies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_budgets_companies_company_id",
                         column: x => x.company_id,
                         principalTable: "companies",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_budgets_fiscal_years_FiscalYearId1",
-                        column: x => x.FiscalYearId1,
-                        principalTable: "fiscal_years",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_budgets_fiscal_years_fiscal_year_id",
                         column: x => x.fiscal_year_id,
@@ -932,7 +827,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     name = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
                     description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     is_active = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
-                    AccountGroupId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -954,12 +848,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_accounts_account_groups_AccountGroupId1",
-                        column: x => x.AccountGroupId1,
-                        principalTable: "account_groups",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_accounts_companies",
                         column: x => x.company_id,
                         principalTable: "companies",
@@ -979,8 +867,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     issue_date = table.Column<DateTime>(type: "date", nullable: false),
                     due_date = table.Column<DateTime>(type: "date", nullable: false),
                     status = table.Column<string>(type: "nvarchar(16)", maxLength: 16, nullable: false, defaultValue: "Draft"),
-                    AccountingPeriodId1 = table.Column<int>(type: "int", nullable: false),
-                    SupplierId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1003,23 +889,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_bills_accounting_periods_AccountingPeriodId1",
-                        column: x => x.AccountingPeriodId1,
-                        principalTable: "accounting_periods",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_bills_suppliers",
                         column: x => x.supplier_id,
                         principalTable: "suppliers",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_bills_suppliers_SupplierId1",
-                        column: x => x.SupplierId1,
-                        principalTable: "suppliers",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -1033,8 +907,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     payment_date = table.Column<DateTime>(type: "date", nullable: false),
                     amount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     reference_number = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
-                    AccountingPeriodId1 = table.Column<int>(type: "int", nullable: false),
-                    ClientId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1050,23 +922,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.CheckConstraint("CK_client_payments_amount", "[amount] > 0");
                     table.CheckConstraint("CK_client_payments_reference_number", "[reference_number] IS NULL OR LEN(LTRIM(RTRIM([reference_number]))) > 0");
                     table.ForeignKey(
-                        name: "FK_client_payments_accounting_periods_AccountingPeriodId1",
-                        column: x => x.AccountingPeriodId1,
-                        principalTable: "accounting_periods",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_client_payments_accounting_periods_accounting_period_id",
                         column: x => x.accounting_period_id,
                         principalTable: "accounting_periods",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_client_payments_clients_ClientId1",
-                        column: x => x.ClientId1,
-                        principalTable: "clients",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_client_payments_clients_client_id",
                         column: x => x.client_id,
@@ -1087,8 +947,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     issue_date = table.Column<DateTime>(type: "date", nullable: false),
                     due_date = table.Column<DateTime>(type: "date", nullable: false),
                     status = table.Column<string>(type: "nvarchar(16)", maxLength: 16, nullable: false),
-                    AccountingPeriodId1 = table.Column<int>(type: "int", nullable: false),
-                    ClientId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1105,23 +963,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.CheckConstraint("CK_invoices_invoice_number", "LEN(LTRIM(RTRIM([invoice_number]))) > 0");
                     table.CheckConstraint("CK_invoices_status", "[status] IN ('Draft', 'Issued', 'PartiallyPaid', 'Paid', 'Cancelled')");
                     table.ForeignKey(
-                        name: "FK_invoices_accounting_periods_AccountingPeriodId1",
-                        column: x => x.AccountingPeriodId1,
-                        principalTable: "accounting_periods",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_invoices_accounting_periods_accounting_period_id",
                         column: x => x.accounting_period_id,
                         principalTable: "accounting_periods",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_invoices_clients_ClientId1",
-                        column: x => x.ClientId1,
-                        principalTable: "clients",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_invoices_clients_client_id",
                         column: x => x.client_id,
@@ -1143,8 +989,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     reference_number = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
                     description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
                     status = table.Column<string>(type: "nvarchar(12)", maxLength: 12, nullable: false, defaultValue: "Draft"),
-                    AccountingPeriodId1 = table.Column<int>(type: "int", nullable: false),
-                    JournalId1 = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     RowVersion = table.Column<byte[]>(type: "varbinary(max)", nullable: false),
                     CreatedById = table.Column<int>(type: "int", nullable: true),
@@ -1168,23 +1012,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_journal_entries_accounting_periods_AccountingPeriodId1",
-                        column: x => x.AccountingPeriodId1,
-                        principalTable: "accounting_periods",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_journal_entries_journals",
                         column: x => x.journal_id,
                         principalTable: "journals",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_journal_entries_journals_JournalId1",
-                        column: x => x.JournalId1,
-                        principalTable: "journals",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -1200,9 +1032,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     depreciation_account_id = table.Column<int>(type: "int", nullable: false),
                     depreciation_method = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: false),
                     useful_life_months = table.Column<int>(type: "int", nullable: false),
-                    AssetAccountId1 = table.Column<int>(type: "int", nullable: false),
-                    ExpenseAccountId1 = table.Column<int>(type: "int", nullable: false),
-                    DepreciationAccountId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1218,24 +1047,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.CheckConstraint("CK_asset_categories_depreciation_method", "[depreciation_method] IN ('StraightLine', 'DecliningBalance')");
                     table.CheckConstraint("CK_asset_categories_name", "LEN(LTRIM(RTRIM([name]))) > 0");
                     table.CheckConstraint("CK_asset_categories_useful_life", "[useful_life_months] > 0");
-                    table.ForeignKey(
-                        name: "FK_asset_categories_accounts_AssetAccountId1",
-                        column: x => x.AssetAccountId1,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_asset_categories_accounts_DepreciationAccountId1",
-                        column: x => x.DepreciationAccountId1,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_asset_categories_accounts_ExpenseAccountId1",
-                        column: x => x.ExpenseAccountId1,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_asset_categories_asset_accounts",
                         column: x => x.asset_account_id,
@@ -1274,9 +1085,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     account_number = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: false),
                     bank_name = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: false),
                     routing_number = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
-                    AccountId1 = table.Column<int>(type: "int", nullable: false),
-                    CompanyId1 = table.Column<int>(type: "int", nullable: false),
-                    CurrencyId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1293,35 +1101,17 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.CheckConstraint("CK_bank_accounts_bank_name", "LEN(LTRIM(RTRIM([bank_name]))) > 0");
                     table.CheckConstraint("CK_bank_accounts_routing_number", "[routing_number] IS NULL OR LEN(LTRIM(RTRIM([routing_number]))) > 0");
                     table.ForeignKey(
-                        name: "FK_bank_accounts_accounts_AccountId1",
-                        column: x => x.AccountId1,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_bank_accounts_accounts_account_id",
                         column: x => x.account_id,
                         principalTable: "accounts",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_bank_accounts_companies_CompanyId1",
-                        column: x => x.CompanyId1,
-                        principalTable: "companies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_bank_accounts_companies_company_id",
                         column: x => x.company_id,
                         principalTable: "companies",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_bank_accounts_currencies_CurrencyId1",
-                        column: x => x.CurrencyId1,
-                        principalTable: "currencies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_bank_accounts_currencies_currency_id",
                         column: x => x.currency_id,
@@ -1340,9 +1130,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     account_id = table.Column<int>(type: "int", nullable: false),
                     accounting_period_id = table.Column<int>(type: "int", nullable: false),
                     amount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    BudgetId1 = table.Column<int>(type: "int", nullable: false),
-                    AccountId1 = table.Column<int>(type: "int", nullable: false),
-                    AccountingPeriodId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1357,35 +1144,17 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_budget_lines", x => x.Id);
                     table.CheckConstraint("CK_budget_lines_amount", "[amount] >= 0");
                     table.ForeignKey(
-                        name: "FK_budget_lines_accounting_periods_AccountingPeriodId1",
-                        column: x => x.AccountingPeriodId1,
-                        principalTable: "accounting_periods",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_budget_lines_accounting_periods_accounting_period_id",
                         column: x => x.accounting_period_id,
                         principalTable: "accounting_periods",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_budget_lines_accounts_AccountId1",
-                        column: x => x.AccountId1,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_budget_lines_accounts_account_id",
                         column: x => x.account_id,
                         principalTable: "accounts",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_budget_lines_budgets_BudgetId1",
-                        column: x => x.BudgetId1,
-                        principalTable: "budgets",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_budget_lines_budgets_budget_id",
                         column: x => x.budget_id,
@@ -1405,8 +1174,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     amount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     payment_date = table.Column<DateTime>(type: "date", nullable: false),
                     reference_number = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
-                    AccountingPeriodId1 = table.Column<int>(type: "int", nullable: false),
-                    SupplierId1 = table.Column<int>(type: "int", nullable: false),
                     AccountId = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
@@ -1429,12 +1196,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_supplier_payments_accounting_periods_AccountingPeriodId1",
-                        column: x => x.AccountingPeriodId1,
-                        principalTable: "accounting_periods",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_supplier_payments_accounts_AccountId",
                         column: x => x.AccountId,
                         principalTable: "accounts",
@@ -1446,12 +1207,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalTable: "suppliers",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_supplier_payments_suppliers_SupplierId1",
-                        column: x => x.SupplierId1,
-                        principalTable: "suppliers",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -1469,8 +1224,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     amount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     tax_rate_percent = table.Column<decimal>(type: "decimal(7,4)", precision: 7, scale: 4, nullable: false, defaultValue: 0m),
                     tax_amount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    BillId1 = table.Column<int>(type: "int", nullable: false),
-                    AccountId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1496,23 +1249,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_bill_lines_accounts_AccountId1",
-                        column: x => x.AccountId1,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_bill_lines_bills",
                         column: x => x.bill_id,
                         principalTable: "bills",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_bill_lines_bills_BillId1",
-                        column: x => x.BillId1,
-                        principalTable: "bills",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_bill_lines_tax_rates",
                         column: x => x.tax_rate_id,
@@ -1536,8 +1277,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     amount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     tax_rate_percent = table.Column<decimal>(type: "decimal(7,4)", precision: 7, scale: 4, nullable: false, defaultValue: 0m),
                     tax_amount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    InvoiceId1 = table.Column<int>(type: "int", nullable: false),
-                    AccountId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1557,23 +1296,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.CheckConstraint("CK_invoice_lines_tax_rate_percent", "[tax_rate_percent] >= 0 AND [tax_rate_percent] <= 100");
                     table.CheckConstraint("CK_invoice_lines_unit_price", "[unit_price] >= 0");
                     table.ForeignKey(
-                        name: "FK_invoice_lines_accounts_AccountId1",
-                        column: x => x.AccountId1,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_invoice_lines_accounts_account_id",
                         column: x => x.account_id,
                         principalTable: "accounts",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_invoice_lines_invoices_InvoiceId1",
-                        column: x => x.InvoiceId1,
-                        principalTable: "invoices",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_invoice_lines_invoices_invoice_id",
                         column: x => x.invoice_id,
@@ -1602,9 +1329,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
                     debit = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false, defaultValue: 0m),
                     credit = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false, defaultValue: 0m),
-                    JournalEntryId1 = table.Column<int>(type: "int", nullable: false),
-                    AccountId1 = table.Column<int>(type: "int", nullable: false),
-                    CostCenterId1 = table.Column<int>(type: "int", nullable: true),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1626,34 +1350,17 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_journal_lines_accounts_AccountId1",
-                        column: x => x.AccountId1,
-                        principalTable: "accounts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_journal_lines_cost_centers",
                         column: x => x.cost_center_id,
                         principalTable: "cost_centers",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_journal_lines_cost_centers_CostCenterId1",
-                        column: x => x.CostCenterId1,
-                        principalTable: "cost_centers",
-                        principalColumn: "id");
-                    table.ForeignKey(
                         name: "FK_journal_lines_journal_entries",
                         column: x => x.journal_entry_id,
                         principalTable: "journal_entries",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_journal_lines_journal_entries_JournalEntryId1",
-                        column: x => x.JournalEntryId1,
-                        principalTable: "journal_entries",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_journal_lines_projects",
                         column: x => x.project_id,
@@ -1682,8 +1389,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     name = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
                     salvage_value = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     status = table.Column<string>(type: "nvarchar(12)", maxLength: 12, nullable: false),
-                    CompanyId1 = table.Column<int>(type: "int", nullable: false),
-                    AssetCategoryId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1702,23 +1407,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.CheckConstraint("CK_fixed_assets_salvage_value", "[salvage_value] >= 0 AND [salvage_value] <= [acquisition_cost]");
                     table.CheckConstraint("CK_fixed_assets_status", "[status] IN ('Active', 'Disposed', 'WrittenOff')");
                     table.ForeignKey(
-                        name: "FK_fixed_assets_asset_categories_AssetCategoryId1",
-                        column: x => x.AssetCategoryId1,
-                        principalTable: "asset_categories",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_fixed_assets_asset_categories_asset_category_id",
                         column: x => x.asset_category_id,
                         principalTable: "asset_categories",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_fixed_assets_companies_CompanyId1",
-                        column: x => x.CompanyId1,
-                        principalTable: "companies",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_fixed_assets_companies_company_id",
                         column: x => x.company_id,
@@ -1771,8 +1464,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     journal_entry_id = table.Column<int>(type: "int", nullable: false),
                     depreciation_date = table.Column<DateTime>(type: "date", nullable: false),
                     amount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    FixedAssetId1 = table.Column<int>(type: "int", nullable: false),
-                    JournalEntryId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1793,23 +1484,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_depreciations_fixed_assets_FixedAssetId1",
-                        column: x => x.FixedAssetId1,
-                        principalTable: "fixed_assets",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_depreciations_journal_entries",
                         column: x => x.journal_entry_id,
                         principalTable: "journal_entries",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_depreciations_journal_entries_JournalEntryId1",
-                        column: x => x.JournalEntryId1,
-                        principalTable: "journal_entries",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -1824,7 +1503,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     reference_number = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
                     transaction_date = table.Column<DateTime>(type: "date", nullable: false),
                     value_date = table.Column<DateTime>(type: "date", nullable: false),
-                    BankStatementId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1839,12 +1517,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_bank_statement_lines", x => x.id);
                     table.CheckConstraint("CK_bank_statement_lines_description", "LEN(LTRIM(RTRIM([description]))) > 0");
                     table.CheckConstraint("CK_bank_statement_lines_reference_number", "[reference_number] IS NULL OR LEN(LTRIM(RTRIM([reference_number]))) > 0");
-                    table.ForeignKey(
-                        name: "FK_bank_statement_lines_bank_statements_BankStatementId1",
-                        column: x => x.BankStatementId1,
-                        principalTable: "bank_statements",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_bank_statement_lines_bank_statements_bank_statement_id",
                         column: x => x.bank_statement_id,
@@ -1862,8 +1534,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     bank_statement_line_id = table.Column<int>(type: "int", nullable: false),
                     journal_line_id = table.Column<int>(type: "int", nullable: false),
                     reconciliation_date = table.Column<DateTime>(type: "date", nullable: false),
-                    BankStatementLineId1 = table.Column<int>(type: "int", nullable: false),
-                    JournalLineId1 = table.Column<int>(type: "int", nullable: false),
                     is_deleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     row_version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     created_by_id = table.Column<int>(type: "int", nullable: true),
@@ -1883,23 +1553,11 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_reconciliations_bank_statement_lines_BankStatementLineId1",
-                        column: x => x.BankStatementLineId1,
-                        principalTable: "bank_statement_lines",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "FK_reconciliations_journal_lines",
                         column: x => x.journal_line_id,
                         principalTable: "journal_lines",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_reconciliations_journal_lines_JournalLineId1",
-                        column: x => x.JournalLineId1,
-                        principalTable: "journal_lines",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
@@ -1933,11 +1591,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 filter: "[company_id] IS NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_accounting_periods_FiscalYearId1",
-                table: "accounting_periods",
-                column: "FiscalYearId1");
-
-            migrationBuilder.CreateIndex(
                 name: "UQ_accounting_periods_fiscal_year_period_number",
                 table: "accounting_periods",
                 columns: new[] { "fiscal_year_id", "period_number" },
@@ -1947,11 +1600,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 name: "IX_accounts_account_group_id",
                 table: "accounts",
                 column: "account_group_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_accounts_AccountGroupId1",
-                table: "accounts",
-                column: "AccountGroupId1");
 
             migrationBuilder.CreateIndex(
                 name: "UQ_accounts_company_code",
@@ -2014,29 +1662,14 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "asset_account_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_asset_categories_AssetAccountId1",
-                table: "asset_categories",
-                column: "AssetAccountId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_asset_categories_depreciation_account_id",
                 table: "asset_categories",
                 column: "depreciation_account_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_asset_categories_DepreciationAccountId1",
-                table: "asset_categories",
-                column: "DepreciationAccountId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_asset_categories_expense_account_id",
                 table: "asset_categories",
                 column: "expense_account_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_asset_categories_ExpenseAccountId1",
-                table: "asset_categories",
-                column: "ExpenseAccountId1");
 
             migrationBuilder.CreateIndex(
                 name: "UQ_asset_categories_company_name",
@@ -2045,29 +1678,14 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_bank_accounts_AccountId1",
-                table: "bank_accounts",
-                column: "AccountId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_bank_accounts_company_id",
                 table: "bank_accounts",
                 column: "company_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_bank_accounts_CompanyId1",
-                table: "bank_accounts",
-                column: "CompanyId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_bank_accounts_currency_id",
                 table: "bank_accounts",
                 column: "currency_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_bank_accounts_CurrencyId1",
-                table: "bank_accounts",
-                column: "CurrencyId1");
 
             migrationBuilder.CreateIndex(
                 name: "UX_bank_accounts_account_id",
@@ -2081,11 +1699,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "bank_statement_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_bank_statement_lines_BankStatementId1",
-                table: "bank_statement_lines",
-                column: "BankStatementId1");
-
-            migrationBuilder.CreateIndex(
                 name: "UX_bank_statements_account_number",
                 table: "bank_statements",
                 columns: new[] { "bank_account_id", "statement_number" },
@@ -2097,19 +1710,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "account_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_bill_lines_AccountId1",
-                table: "bill_lines",
-                column: "AccountId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_bill_lines_bill_id",
                 table: "bill_lines",
                 column: "bill_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_bill_lines_BillId1",
-                table: "bill_lines",
-                column: "BillId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_bill_lines_tax_rate_id",
@@ -2117,19 +1720,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "tax_rate_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_bills_AccountingPeriodId1",
-                table: "bills",
-                column: "AccountingPeriodId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_bills_supplier_id",
                 table: "bills",
                 column: "supplier_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_bills_SupplierId1",
-                table: "bills",
-                column: "SupplierId1");
 
             migrationBuilder.CreateIndex(
                 name: "UQ_bills_period_number",
@@ -2143,24 +1736,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "account_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_budget_lines_AccountId1",
-                table: "budget_lines",
-                column: "AccountId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_budget_lines_accounting_period_id",
                 table: "budget_lines",
                 column: "accounting_period_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_budget_lines_AccountingPeriodId1",
-                table: "budget_lines",
-                column: "AccountingPeriodId1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_budget_lines_BudgetId1",
-                table: "budget_lines",
-                column: "BudgetId1");
 
             migrationBuilder.CreateIndex(
                 name: "UQ_budget_lines_budget_account_period",
@@ -2169,19 +1747,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_budgets_CompanyId1",
-                table: "budgets",
-                column: "CompanyId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_budgets_fiscal_year_id",
                 table: "budgets",
                 column: "fiscal_year_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_budgets_FiscalYearId1",
-                table: "budgets",
-                column: "FiscalYearId1");
 
             migrationBuilder.CreateIndex(
                 name: "UQ_budgets_company_fiscal_year_name",
@@ -2195,19 +1763,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "accounting_period_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_client_payments_AccountingPeriodId1",
-                table: "client_payments",
-                column: "AccountingPeriodId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_client_payments_client_id",
                 table: "client_payments",
                 column: "client_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_client_payments_ClientId1",
-                table: "client_payments",
-                column: "ClientId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_clients_company_id",
@@ -2225,24 +1783,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "tenant_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_company_currencies_CompanyId1",
-                table: "company_currencies",
-                column: "CompanyId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_company_currencies_currency_id",
                 table: "company_currencies",
                 column: "currency_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_company_currencies_CurrencyId1",
-                table: "company_currencies",
-                column: "CurrencyId1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_cost_centers_CompanyId1",
-                table: "cost_centers",
-                column: "CompanyId1");
 
             migrationBuilder.CreateIndex(
                 name: "UQ_cost_centers_company_code",
@@ -2260,16 +1803,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 name: "IX_depreciations_fixed_asset_id",
                 table: "depreciations",
                 column: "fixed_asset_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_depreciations_FixedAssetId1",
-                table: "depreciations",
-                column: "FixedAssetId1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_depreciations_JournalEntryId1",
-                table: "depreciations",
-                column: "JournalEntryId1");
 
             migrationBuilder.CreateIndex(
                 name: "UX_depreciations_journal_entry_id",
@@ -2295,16 +1828,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "asset_category_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_fixed_assets_AssetCategoryId1",
-                table: "fixed_assets",
-                column: "AssetCategoryId1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_fixed_assets_CompanyId1",
-                table: "fixed_assets",
-                column: "CompanyId1");
-
-            migrationBuilder.CreateIndex(
                 name: "UQ_fixed_assets_company_code",
                 table: "fixed_assets",
                 columns: new[] { "company_id", "code" },
@@ -2316,19 +1839,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "account_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_invoice_lines_AccountId1",
-                table: "invoice_lines",
-                column: "AccountId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_invoice_lines_invoice_id",
                 table: "invoice_lines",
                 column: "invoice_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_invoice_lines_InvoiceId1",
-                table: "invoice_lines",
-                column: "InvoiceId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_invoice_lines_tax_rate_id",
@@ -2336,19 +1849,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "tax_rate_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_invoices_AccountingPeriodId1",
-                table: "invoices",
-                column: "AccountingPeriodId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_invoices_client_id",
                 table: "invoices",
                 column: "client_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_invoices_ClientId1",
-                table: "invoices",
-                column: "ClientId1");
 
             migrationBuilder.CreateIndex(
                 name: "UQ_invoices_period_number",
@@ -2362,19 +1865,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "accounting_period_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_journal_entries_AccountingPeriodId1",
-                table: "journal_entries",
-                column: "AccountingPeriodId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_journal_entries_journal_id",
                 table: "journal_entries",
                 column: "journal_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_journal_entries_JournalId1",
-                table: "journal_entries",
-                column: "JournalId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_journal_lines_account_id",
@@ -2382,29 +1875,14 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "account_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_journal_lines_AccountId1",
-                table: "journal_lines",
-                column: "AccountId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_journal_lines_cost_center_id",
                 table: "journal_lines",
                 column: "cost_center_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_journal_lines_CostCenterId1",
-                table: "journal_lines",
-                column: "CostCenterId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_journal_lines_journal_entry_id",
                 table: "journal_lines",
                 column: "journal_entry_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_journal_lines_JournalEntryId1",
-                table: "journal_lines",
-                column: "JournalEntryId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_journal_lines_project_id",
@@ -2417,11 +1895,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "tax_rate_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_journals_CompanyId1",
-                table: "journals",
-                column: "CompanyId1");
-
-            migrationBuilder.CreateIndex(
                 name: "UQ_journals_company_code",
                 table: "journals",
                 columns: new[] { "company_id", "code" },
@@ -2431,16 +1904,6 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 name: "IX_plan_features_feature_id",
                 table: "plan_features",
                 column: "feature_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_plan_features_FeatureId1",
-                table: "plan_features",
-                column: "FeatureId1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_plan_features_PlanId1",
-                table: "plan_features",
-                column: "PlanId1");
 
             migrationBuilder.CreateIndex(
                 name: "UQ_plan_features",
@@ -2460,25 +1923,10 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_projects_CompanyId1",
-                table: "projects",
-                column: "CompanyId1");
-
-            migrationBuilder.CreateIndex(
                 name: "UQ_projects_company_code",
                 table: "projects",
                 columns: new[] { "company_id", "code" },
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_reconciliations_BankStatementLineId1",
-                table: "reconciliations",
-                column: "BankStatementLineId1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_reconciliations_JournalLineId1",
-                table: "reconciliations",
-                column: "JournalLineId1");
 
             migrationBuilder.CreateIndex(
                 name: "UX_reconciliations_bank_statement_line_id",
@@ -2498,31 +1946,16 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "currency_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_subscriptions_CurrencyId1",
-                table: "subscriptions",
-                column: "CurrencyId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_subscriptions_plan_id",
                 table: "subscriptions",
                 column: "plan_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_subscriptions_PlanId1",
-                table: "subscriptions",
-                column: "PlanId1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_subscriptions_TenantId1",
-                table: "subscriptions",
-                column: "TenantId1");
 
             migrationBuilder.CreateIndex(
                 name: "UX_subscriptions_tenant_current",
                 table: "subscriptions",
                 column: "tenant_id",
                 unique: true,
-                filter: "[status] NOT IN ('Cancelled', 'Expired')");
+                filter: "[status] <> 'Cancelled' AND [status] <> 'Expired'");
 
             migrationBuilder.CreateIndex(
                 name: "IX_supplier_payments_AccountId",
@@ -2535,19 +1968,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "accounting_period_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_supplier_payments_AccountingPeriodId1",
-                table: "supplier_payments",
-                column: "AccountingPeriodId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_supplier_payments_supplier_id",
                 table: "supplier_payments",
                 column: "supplier_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_supplier_payments_SupplierId1",
-                table: "supplier_payments",
-                column: "SupplierId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_suppliers_company_id",
@@ -2555,19 +1978,9 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                 column: "company_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_suppliers_CompanyId1",
-                table: "suppliers",
-                column: "CompanyId1");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_tax_rates_company_id",
                 table: "tax_rates",
                 column: "company_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_tax_rates_CompanyId1",
-                table: "tax_rates",
-                column: "CompanyId1");
 
             migrationBuilder.CreateIndex(
                 name: "UQ_tenants_code",
