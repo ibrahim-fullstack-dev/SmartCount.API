@@ -3,13 +3,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Bills;
 using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Taxation;
+using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Bills;
 
-public class BillLineConfiguration : IEntityTypeConfiguration<BillLine>
+public class BillLineConfiguration : AuditableEntityConfiguration<BillLine>
 {
-    public void Configure(EntityTypeBuilder<BillLine> builder)
+    public override void Configure(EntityTypeBuilder<BillLine> builder)
     {
+        base.Configure(builder);
+
         builder.ToTable("bill_lines", table =>
         {
             table.HasCheckConstraint(
@@ -36,12 +39,6 @@ public class BillLineConfiguration : IEntityTypeConfiguration<BillLine>
                 "CK_bill_lines_tax_amount",
                 "[tax_amount] >= 0");
         });
-
-        builder.HasKey(x => x.Id)
-            .HasName("PK_bill_lines");
-
-        builder.Property(x => x.Id)
-            .HasColumnName("id");
 
         builder.Property(x => x.BillId)
             .HasColumnName("bill_id")
@@ -84,40 +81,6 @@ public class BillLineConfiguration : IEntityTypeConfiguration<BillLine>
             .HasColumnName("tax_amount")
             .HasPrecision(18, 4)
             .IsRequired();
-
-        // Base Entity Properties
-        builder.Property(x => x.IsDeleted)
-            .HasColumnName("is_deleted")
-            .HasDefaultValue(false)
-            .IsRequired();
-
-        builder.Property(x => x.RowVersion)
-            .HasColumnName("row_version")
-            .IsRowVersion();
-
-        // Audit Properties
-        builder.Property(x => x.CreatedById)
-            .HasColumnName("created_by_id");
-
-        builder.Property(x => x.CreatedOn)
-            .HasColumnName("created_on")
-            .HasColumnType("datetime2")
-            .HasDefaultValueSql("SYSUTCDATETIME()")
-            .IsRequired();
-
-        builder.Property(x => x.UpdatedById)
-            .HasColumnName("updated_by_id");
-
-        builder.Property(x => x.UpdatedOn)
-            .HasColumnName("updated_on")
-            .HasColumnType("datetime2");
-
-        builder.Property(x => x.DeletedById)
-            .HasColumnName("deleted_by_id");
-
-        builder.Property(x => x.DeletedOn)
-            .HasColumnName("deleted_on")
-            .HasColumnType("datetime2");
 
         // Relationships
         builder.HasOne<Bill>()

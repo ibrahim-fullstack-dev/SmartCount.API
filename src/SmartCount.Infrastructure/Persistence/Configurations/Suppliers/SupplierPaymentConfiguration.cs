@@ -2,13 +2,16 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Suppliers;
 using SmartCount.Domain.Entities.Accounting;
+using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Suppliers;
 
-public class SupplierPaymentConfiguration : IEntityTypeConfiguration<SupplierPayment>
+public class SupplierPaymentConfiguration : AuditableEntityConfiguration<SupplierPayment>
 {
-    public void Configure(EntityTypeBuilder<SupplierPayment> builder)
+    public override void Configure(EntityTypeBuilder<SupplierPayment> builder)
     {
+        base.Configure(builder);
+
         builder.ToTable("supplier_payments", table =>
         {
             table.HasCheckConstraint(
@@ -19,12 +22,6 @@ public class SupplierPaymentConfiguration : IEntityTypeConfiguration<SupplierPay
                 "CK_supplier_payments_reference_number",
                 "[reference_number] IS NULL OR LEN(LTRIM(RTRIM([reference_number]))) > 0");
         });
-
-        builder.HasKey(x => x.Id)
-            .HasName("PK_supplier_payments");
-
-        builder.Property(x => x.Id)
-            .HasColumnName("id");
 
         builder.Property(x => x.AccountingPeriodId)
             .HasColumnName("accounting_period_id")
@@ -47,40 +44,6 @@ public class SupplierPaymentConfiguration : IEntityTypeConfiguration<SupplierPay
         builder.Property(x => x.ReferenceNumber)
             .HasColumnName("reference_number")
             .HasMaxLength(36);
-
-        // Base Entity Properties
-        builder.Property(x => x.IsDeleted)
-            .HasColumnName("is_deleted")
-            .HasDefaultValue(false)
-            .IsRequired();
-
-        builder.Property(x => x.RowVersion)
-            .HasColumnName("row_version")
-            .IsRowVersion();
-
-        // Audit Properties
-        builder.Property(x => x.CreatedById)
-            .HasColumnName("created_by_id");
-
-        builder.Property(x => x.CreatedOn)
-            .HasColumnName("created_on")
-            .HasColumnType("datetime2")
-            .HasDefaultValueSql("SYSUTCDATETIME()")
-            .IsRequired();
-
-        builder.Property(x => x.UpdatedById)
-            .HasColumnName("updated_by_id");
-
-        builder.Property(x => x.UpdatedOn)
-            .HasColumnName("updated_on")
-            .HasColumnType("datetime2");
-
-        builder.Property(x => x.DeletedById)
-            .HasColumnName("deleted_by_id");
-
-        builder.Property(x => x.DeletedOn)
-            .HasColumnName("deleted_on")
-            .HasColumnType("datetime2");
 
         // Relationships
         builder.HasOne<AccountingPeriod>()

@@ -2,13 +2,16 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Assets;
 using SmartCount.Domain.Entities.Organization;
+using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Assets;
 
-public class FixedAssetConfiguration : IEntityTypeConfiguration<FixedAsset>
+public class FixedAssetConfiguration : AuditableEntityConfiguration<FixedAsset>
 {
-    public void Configure(EntityTypeBuilder<FixedAsset> builder)
+    public override void Configure(EntityTypeBuilder<FixedAsset> builder)
     {
+        base.Configure(builder);
+
         builder.ToTable("fixed_assets", table =>
         {
             table.HasCheckConstraint(
@@ -31,9 +34,6 @@ public class FixedAssetConfiguration : IEntityTypeConfiguration<FixedAsset>
                 "CK_fixed_assets_status",
                 "[status] IN ('Active', 'Disposed', 'WrittenOff')");
         });
-
-        // Primary Key
-        builder.HasKey(x => x.Id);
 
         // Properties
         builder.Property(x => x.AcquisitionCost)
@@ -74,40 +74,6 @@ public class FixedAssetConfiguration : IEntityTypeConfiguration<FixedAsset>
             .HasConversion<string>()
             .HasMaxLength(12)
             .IsRequired();
-
-        // Base Entity
-        builder.Property(x => x.IsDeleted)
-            .HasColumnName("is_deleted")
-            .HasDefaultValue(false)
-            .IsRequired();
-
-        builder.Property(x => x.RowVersion)
-            .HasColumnName("row_version")
-            .IsRowVersion();
-
-        // Audit Properties
-        builder.Property(x => x.CreatedById)
-            .HasColumnName("created_by_id");
-
-        builder.Property(x => x.CreatedOn)
-            .HasColumnName("created_on")
-            .HasColumnType("datetime2")
-            .HasDefaultValueSql("SYSUTCDATETIME()")
-            .IsRequired();
-
-        builder.Property(x => x.UpdatedById)
-            .HasColumnName("updated_by_id");
-
-        builder.Property(x => x.UpdatedOn)
-            .HasColumnName("updated_on")
-            .HasColumnType("datetime2");
-
-        builder.Property(x => x.DeletedById)
-            .HasColumnName("deleted_by_id");
-
-        builder.Property(x => x.DeletedOn)
-            .HasColumnName("deleted_on")
-            .HasColumnType("datetime2");
 
         // Relationships
         builder.HasOne<Company>()

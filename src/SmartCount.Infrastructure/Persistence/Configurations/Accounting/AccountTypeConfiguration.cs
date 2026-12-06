@@ -2,13 +2,16 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Organization;
+using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Accounting;
 
-public class AccountTypeConfiguration : IEntityTypeConfiguration<AccountType>
+public class AccountTypeConfiguration : AuditableEntityConfiguration<AccountType>
 {
-    public void Configure(EntityTypeBuilder<AccountType> builder)
+    public override void Configure(EntityTypeBuilder<AccountType> builder)
     {
+        base.Configure(builder);
+
         builder.ToTable("account_types", table =>
         {
             table.HasCheckConstraint(
@@ -44,9 +47,6 @@ public class AccountTypeConfiguration : IEntityTypeConfiguration<AccountType>
                 """);
         });
 
-        // Primary Key
-        builder.HasKey(x => x.Id)
-            .HasName("PK_account_types");
 
         // Properties
         builder.Property(x => x.CompanyId)

@@ -2,13 +2,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.System;
+using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.System;
 
-public class FeatureConfiguration : IEntityTypeConfiguration<Feature>
+public class FeatureConfiguration : BaseEntityConfiguration<Feature>
 {
-    public void Configure(EntityTypeBuilder<Feature> builder)
+    public override void Configure(EntityTypeBuilder<Feature> builder)
     {
+        base.Configure(builder);
+
         builder.ToTable("features", table =>
         {
             table.HasCheckConstraint(
@@ -23,10 +26,6 @@ public class FeatureConfiguration : IEntityTypeConfiguration<Feature>
                 "CK_features_name",
                 "LEN(LTRIM(RTRIM([name]))) > 0");
         });
-
-        // Primary Key
-        builder.HasKey(x => x.Id)
-            .HasName("PK_features");
 
         // Properties
         builder.Property(x => x.Code)

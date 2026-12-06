@@ -1,14 +1,18 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SmartCount.Domain.Common.Entities;
 using SmartCount.Domain.Entities.System;
+using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.System;
 
-public class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
+public class CurrencyConfiguration : AuditableEntityConfiguration<Currency>
 {
-    public void Configure(EntityTypeBuilder<Currency> builder)
+    public override void Configure(EntityTypeBuilder<Currency> builder)
     {
+        base.Configure(builder);
+
         builder.ToTable("currencies", table =>
         {
             table.HasCheckConstraint(
@@ -27,10 +31,6 @@ public class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
                 "CK_currencies_name_en",
                 "LEN(LTRIM(RTRIM([name_en]))) > 0");
         });
-
-        // Primary Key
-        builder.HasKey(x => x.Id)
-            .HasName("PK_currencies");
 
         // Properties
         builder.Property(x => x.Code)

@@ -4,13 +4,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Projects;
 using SmartCount.Domain.Entities.Taxation;
+using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Accounting;
 
-public class JournalLineConfiguration : IEntityTypeConfiguration<JournalLine>
+public class JournalLineConfiguration : AuditableEntityConfiguration<JournalLine>
 {
-    public void Configure(EntityTypeBuilder<JournalLine> builder)
+    public override void Configure(EntityTypeBuilder<JournalLine> builder)
     {
+        base.Configure(builder);
+
         builder.ToTable("journal_lines", table =>
         {
             table.HasCheckConstraint(
@@ -23,13 +26,8 @@ public class JournalLineConfiguration : IEntityTypeConfiguration<JournalLine>
                 "LEN(LTRIM(RTRIM([description]))) > 0");
         });
 
-        // Primary Key
-        builder.HasKey(x => x.Id)
-            .HasName("PK_journal_lines");
 
         // Properties
-        builder.Property(x => x.Id)
-            .HasColumnName("id");
 
         builder.Property(x => x.JournalEntryId)
             .HasColumnName("journal_entry_id")
@@ -64,40 +62,6 @@ public class JournalLineConfiguration : IEntityTypeConfiguration<JournalLine>
             .HasPrecision(18, 4)
             .HasDefaultValue(0m)
             .IsRequired();
-
-        // Base Entity Properties
-        builder.Property(x => x.IsDeleted)
-            .HasColumnName("is_deleted")
-            .HasDefaultValue(false)
-            .IsRequired();
-
-        builder.Property(x => x.RowVersion)
-            .HasColumnName("row_version")
-            .IsRowVersion();
-
-        // Audit Properties
-        builder.Property(x => x.CreatedById)
-            .HasColumnName("created_by_id");
-
-        builder.Property(x => x.CreatedOn)
-            .HasColumnName("created_on")
-            .HasColumnType("datetime2")
-            .HasDefaultValueSql("SYSUTCDATETIME()")
-            .IsRequired();
-
-        builder.Property(x => x.UpdatedById)
-            .HasColumnName("updated_by_id");
-
-        builder.Property(x => x.UpdatedOn)
-            .HasColumnName("updated_on")
-            .HasColumnType("datetime2");
-
-        builder.Property(x => x.DeletedById)
-            .HasColumnName("deleted_by_id");
-
-        builder.Property(x => x.DeletedOn)
-            .HasColumnName("deleted_on")
-            .HasColumnType("datetime2");
 
         // Relationships
         builder.HasOne<JournalEntry>()

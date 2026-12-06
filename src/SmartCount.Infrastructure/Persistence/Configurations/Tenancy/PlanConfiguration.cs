@@ -3,14 +3,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Tenancy;
 using SmartCount.Domain.Entities.System;
+using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Tenancy;
 
-public class PlanConfiguration : IEntityTypeConfiguration<Plan>
+public class PlanConfiguration : BaseEntityConfiguration<Plan>
 {
-    public void Configure(EntityTypeBuilder<Plan> builder)
+    public override void Configure(EntityTypeBuilder<Plan> builder)
     {
+        base.Configure(builder);
+
         builder.ToTable("plans", table =>
         {
             table.HasCheckConstraint(
@@ -33,10 +36,6 @@ public class PlanConfiguration : IEntityTypeConfiguration<Plan>
                 "CK_plans_yearly_price",
                 "[yearly_price] >= 0");
         });
-
-        // Primary Key
-        builder.HasKey(x => x.Id)
-            .HasName("PK_plans");
 
         // Properties
         builder.Property(x => x.Code)
