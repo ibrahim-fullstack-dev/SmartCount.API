@@ -1,16 +1,18 @@
 ﻿using SmartCount.Domain.Common;
+using SmartCount.Domain.Common.Entities;
 
 namespace SmartCount.Domain.Entities.System;
 
-public class Currency
+public class Currency: AuditableEntity
 {
-    public int Id { get; private set; }
     public string Code { get; private set; } = null!;
     public string NameAr { get; private set; } = null!;
     public string NameEn { get; private set; } = null!;
     public string? Symbol { get; private set; }
     public byte DecimalPlaces { get; private set; }
     public bool IsActive { get; private set; }
+
+    public bool IsSystem { get; private set; }
 
     private Currency() { }
 
@@ -26,7 +28,7 @@ public class Currency
 
     public static Currency Create(string code,string nameAr,string nameEn,string? symbol = null,byte decimalPlaces = 2)
     {
-        code = ValidateCode(code);
+        code = ValidateCurrencyCode(code);
         nameAr = ValidateRequiredText(nameAr, nameof(NameAr), 120);
         nameEn = ValidateRequiredText(nameEn, nameof(NameEn), 120);
         symbol = ValidateSymbol(symbol);
@@ -71,15 +73,16 @@ public class Currency
         return value;
     }
 
-    private static string ValidateCode(string code)
+    private static string ValidateCurrencyCode(string code)
     {
-        Guard.AgainstNullOrWhiteSpace(code, nameof(Code));
+        code = Guard.ValidateRequiredText(
+            code, 3, nameof(Code));
 
-        code = code.Trim().ToUpperInvariant();
+        code = code.ToUpperInvariant();
 
-        if (code.Length != 3 || code.Any(c => c < 'A' || c > 'Z'))
+        if (code.Length != 3 || !code.All(c => c is >= 'A' and <= 'Z'))
             throw new ArgumentException(
-                "Currency code must contain exactly 3 English letters.",
+                "Currency code must contain exactly three English letters.",
                 nameof(Code));
 
         return code;
