@@ -58,7 +58,7 @@ public class AccountConfiguration : AuditableEntityConfiguration<Account>
             .IsRequired();
 
         // Relationships
-        builder.HasOne<AccountGroup>()
+        builder.HasOne(x => x.AccountGroup)
             .WithMany()
             .HasForeignKey(x => x.AccountGroupId)
             .OnDelete(DeleteBehavior.Restrict)

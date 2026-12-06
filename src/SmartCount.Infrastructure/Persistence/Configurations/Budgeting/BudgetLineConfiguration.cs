@@ -72,17 +72,17 @@ public class BudgetLineConfiguration : IEntityTypeConfiguration<BudgetLine>
             .HasColumnType("datetime2");
 
         // Relationships
-        builder.HasOne<Budget>()
-            .WithMany()
+        builder.HasOne(x => x.Budget)
+            .WithMany(x => x.BudgetLines)
             .HasForeignKey(x => x.BudgetId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Account>()
+        builder.HasOne(x => x.Account)
             .WithMany()
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<AccountingPeriod>()
+        builder.HasOne(x => x.AccountingPeriod)
             .WithMany()
             .HasForeignKey(x => x.AccountingPeriodId)
             .OnDelete(DeleteBehavior.Restrict);

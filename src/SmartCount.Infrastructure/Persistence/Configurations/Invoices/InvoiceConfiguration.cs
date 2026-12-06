@@ -59,12 +59,12 @@ public class InvoiceConfiguration : AuditableEntityConfiguration<Invoice>
             .IsRequired();
 
         // Relationships
-        builder.HasOne<AccountingPeriod>()
+        builder.HasOne(x => x.AccountingPeriod)
             .WithMany()
             .HasForeignKey(x => x.AccountingPeriodId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Client>()
+        builder.HasOne(x => x.Client)
             .WithMany()
             .HasForeignKey(x => x.ClientId)
             .OnDelete(DeleteBehavior.Restrict);

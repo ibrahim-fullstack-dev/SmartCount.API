@@ -68,19 +68,19 @@ public class AssetCategoryConfiguration : AuditableEntityConfiguration<AssetCate
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_asset_categories_companies");
 
-        builder.HasOne<Account>()
+        builder.HasOne(x => x.AssetAccount)
             .WithMany()
             .HasForeignKey(x => x.AssetAccountId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_asset_categories_asset_accounts");
 
-        builder.HasOne<Account>()
+        builder.HasOne(x => x.DepreciationAccount)
             .WithMany()
             .HasForeignKey(x => x.DepreciationAccountId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_asset_categories_depreciation_accounts");
 
-        builder.HasOne<Account>()
+        builder.HasOne(x => x.ExpenseAccount)
             .WithMany()
             .HasForeignKey(x => x.ExpenseAccountId)
             .OnDelete(DeleteBehavior.Restrict)

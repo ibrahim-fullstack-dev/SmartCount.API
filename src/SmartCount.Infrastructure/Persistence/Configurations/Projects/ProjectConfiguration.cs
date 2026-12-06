@@ -58,7 +58,7 @@ public class ProjectConfiguration : AuditableEntityConfiguration<Project>
             .IsRequired();
 
         // Relationships
-        builder.HasOne<Company>()
+        builder.HasOne(x => x.Company)
             .WithMany()
             .HasForeignKey(x => x.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);

@@ -59,17 +59,17 @@ public class BankAccountConfiguration : AuditableEntityConfiguration<BankAccount
             .HasMaxLength(36);
 
         // Relationships
-        builder.HasOne<Account>()
+        builder.HasOne(x => x.Account)
             .WithMany()
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Company>()
+        builder.HasOne(x => x.Company)
             .WithMany()
             .HasForeignKey(x => x.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Currency>()
+        builder.HasOne(x => x.Currency)
             .WithMany()
             .HasForeignKey(x => x.CurrencyId)
             .OnDelete(DeleteBehavior.Restrict);

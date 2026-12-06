@@ -45,7 +45,7 @@ public class AccountingPeriodConfiguration: AuditableEntityConfiguration<Account
             .HasDefaultValue(false)
             .IsRequired();
 
-        builder.HasOne<FiscalYear>()
+        builder.HasOne(x => x.FiscalYear)
             .WithMany()
             .HasForeignKey(x => x.FiscalYearId)
             .OnDelete(DeleteBehavior.Restrict);

@@ -66,18 +66,25 @@ public class JournalEntryConfiguration : AuditableEntityConfiguration<JournalEnt
             .HasMaxLength(12)
             .HasDefaultValue(JournalEntryStatus.Draft)
             .IsRequired();
+
         // Relationships
-        builder.HasOne<AccountingPeriod>()
+        builder.HasOne(x => x.AccountingPeriod)
             .WithMany()
             .HasForeignKey(x => x.AccountingPeriodId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_journal_entries_accounting_periods");
 
-        builder.HasOne<Journal>()
+        builder.HasOne(x => x.Journal)
             .WithMany()
             .HasForeignKey(x => x.JournalId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_journal_entries_journals");
+
+        builder.HasMany(x => x.JournalLines)
+           .WithOne(x => x.JournalEntry)
+           .HasForeignKey(x => x.JournalEntryId)
+           .OnDelete(DeleteBehavior.Restrict)
+           .HasConstraintName("FK_journal_lines_journal_entries");
 
         // Indexes
         builder.HasIndex(x => x.AccountingPeriodId)

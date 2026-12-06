@@ -40,13 +40,13 @@ public class PlanFeatureConfiguration : IEntityTypeConfiguration<PlanFeature>
             .IsRequired(false);
 
         // Relationships
-        builder.HasOne<Plan>()
+        builder.HasOne(x => x.Plan)
             .WithMany()
             .HasForeignKey(x => x.PlanId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_plan_features_plans");
 
-        builder.HasOne<Feature>()
+        builder.HasOne(x => x.Feature)
             .WithMany()
             .HasForeignKey(x => x.FeatureId)
             .OnDelete(DeleteBehavior.Restrict)

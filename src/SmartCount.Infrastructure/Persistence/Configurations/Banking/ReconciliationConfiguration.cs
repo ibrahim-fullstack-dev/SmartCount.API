@@ -33,13 +33,13 @@ public class ReconciliationConfiguration : AuditableEntityConfiguration<Reconcil
             .IsRequired();
 
         // Relationships
-        builder.HasOne<BankStatementLine>()
+        builder.HasOne(x => x.BankStatementLine)
             .WithOne()
             .HasForeignKey<Reconciliation>(x => x.BankStatementLineId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_reconciliations_bank_statement_lines");
 
-        builder.HasOne<JournalLine>()
+        builder.HasOne(x => x.JournalLine)
             .WithOne()
             .HasForeignKey<Reconciliation>(x => x.JournalLineId)
             .OnDelete(DeleteBehavior.Restrict)

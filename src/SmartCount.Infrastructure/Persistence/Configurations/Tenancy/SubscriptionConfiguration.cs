@@ -62,19 +62,19 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
             .HasColumnName("currency_id")
             .IsRequired();
 
-        builder.HasOne<Tenant>()
+        builder.HasOne(x => x.Tenant)
             .WithMany()
             .HasForeignKey(x => x.TenantId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_subscriptions_tenants");
 
-        builder.HasOne<Plan>()
+        builder.HasOne(x => x.Plan)
             .WithMany()
             .HasForeignKey(x => x.PlanId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_subscriptions_plans");
 
-        builder.HasOne<Currency>()
+        builder.HasOne(x => x.Currency)
             .WithMany()
             .HasForeignKey(x => x.CurrencyId)
             .OnDelete(DeleteBehavior.Restrict)
@@ -138,7 +138,7 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
 
         builder.HasIndex(x => x.TenantId)
             .IsUnique()
-            .HasFilter("[status] NOT IN ('Cancelled', 'Expired')")
+            .HasFilter("[status] <> 'Cancelled' AND [status] <> 'Expired'")
             .HasDatabaseName("UX_subscriptions_tenant_current");
     }
 }

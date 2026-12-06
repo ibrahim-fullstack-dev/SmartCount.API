@@ -85,12 +85,12 @@ public class InvoiceLineConfiguration : AuditableEntityConfiguration<InvoiceLine
             .IsRequired();
 
         // Relationships
-        builder.HasOne<Invoice>()
-            .WithMany()
+        builder.HasOne(x => x.Invoice)
+            .WithMany(x => x.InvoiceLines)
             .HasForeignKey(x => x.InvoiceId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Account>()
+        builder.HasOne(x => x.Account)
             .WithMany()
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Restrict);

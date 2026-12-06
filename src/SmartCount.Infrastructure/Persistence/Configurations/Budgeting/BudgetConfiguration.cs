@@ -37,12 +37,12 @@ public class BudgetConfiguration : AuditableEntityConfiguration<Budget>
             .IsRequired();
 
         // Relationships
-        builder.HasOne<Company>()
+        builder.HasOne(x => x.Company)
             .WithMany()
             .HasForeignKey(x => x.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<FiscalYear>()
+        builder.HasOne(x => x.FiscalYear)
             .WithMany()
             .HasForeignKey(x => x.FiscalYearId)
             .OnDelete(DeleteBehavior.Restrict);

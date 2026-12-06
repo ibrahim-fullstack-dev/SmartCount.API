@@ -46,13 +46,13 @@ public class SupplierPaymentConfiguration : AuditableEntityConfiguration<Supplie
             .HasMaxLength(36);
 
         // Relationships
-        builder.HasOne<AccountingPeriod>()
+        builder.HasOne(x => x.AccountingPeriod)
             .WithMany()
             .HasForeignKey(x => x.AccountingPeriodId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_supplier_payments_accounting_periods");
 
-        builder.HasOne<Supplier>()
+        builder.HasOne(x => x.Supplier)
             .WithMany()
             .HasForeignKey(x => x.SupplierId)
             .OnDelete(DeleteBehavior.Restrict)

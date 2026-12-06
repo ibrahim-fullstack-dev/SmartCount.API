@@ -1,8 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Bills;
-using SmartCount.Domain.Entities.Suppliers;
-using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Enums;
 using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
@@ -60,13 +58,13 @@ public class BillConfiguration : AuditableEntityConfiguration<Bill>
             .IsRequired();
 
         // Relationships
-        builder.HasOne<AccountingPeriod>()
+        builder.HasOne(x => x.AccountingPeriod)
             .WithMany()
             .HasForeignKey(x => x.AccountingPeriodId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_bills_accounting_periods");
 
-        builder.HasOne<Supplier>()
+        builder.HasOne(x => x.Supplier)
             .WithMany()
             .HasForeignKey(x => x.SupplierId)
             .OnDelete(DeleteBehavior.Restrict)

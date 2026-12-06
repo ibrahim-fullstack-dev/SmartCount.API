@@ -42,13 +42,13 @@ public class DepreciationConfiguration : AuditableEntityConfiguration<Depreciati
             .IsRequired();
 
         // Relationships
-        builder.HasOne<FixedAsset>()
+        builder.HasOne(x => x.FixedAsset)
             .WithMany()
             .HasForeignKey(x => x.FixedAssetId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_depreciations_fixed_assets");
 
-        builder.HasOne<JournalEntry>()
+        builder.HasOne(x => x.JournalEntry)
             .WithMany()
             .HasForeignKey(x => x.JournalEntryId)
             .OnDelete(DeleteBehavior.Restrict)

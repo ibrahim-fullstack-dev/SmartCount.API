@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Bills;
-using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Taxation;
 using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
@@ -83,13 +82,13 @@ public class BillLineConfiguration : AuditableEntityConfiguration<BillLine>
             .IsRequired();
 
         // Relationships
-        builder.HasOne<Bill>()
-            .WithMany()
+        builder.HasOne(x => x.Bill)
+            .WithMany(x => x.BillLines)
             .HasForeignKey(x => x.BillId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_bill_lines_bills");
 
-        builder.HasOne<Account>()
+        builder.HasOne(x => x.Account)
             .WithMany()
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Restrict)

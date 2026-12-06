@@ -64,23 +64,30 @@ public class JournalLineConfiguration : AuditableEntityConfiguration<JournalLine
             .IsRequired();
 
         // Relationships
-        builder.HasOne<JournalEntry>()
+        builder.HasOne(x => x.JournalEntry)
             .WithMany()
             .HasForeignKey(x => x.JournalEntryId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_journal_lines_journal_entries");
 
-        builder.HasOne<Account>()
+        builder.HasOne(x => x.Account)
             .WithMany()
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_journal_lines_accounts");
 
-        builder.HasOne<CostCenter>()
+        builder.HasOne(x => x.CostCenter)
             .WithMany()
             .HasForeignKey(x => x.CostCenterId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_journal_lines_cost_centers");
+
+        builder.HasOne(x => x.JournalEntry)
+               .WithMany(x => x.JournalLines)
+               .HasForeignKey(x => x.JournalEntryId)
+               .OnDelete(DeleteBehavior.Restrict)
+               .HasConstraintName("FK_journal_lines_journal_entries");
+
 
         builder.HasOne<Project>()
             .WithMany()

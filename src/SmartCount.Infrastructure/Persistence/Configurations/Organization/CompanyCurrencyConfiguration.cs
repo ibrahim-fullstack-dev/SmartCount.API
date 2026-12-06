@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Organization;
-using SmartCount.Domain.Entities.System;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Organization;
 
@@ -22,18 +21,20 @@ public class CompanyCurrencyConfiguration : IEntityTypeConfiguration<CompanyCurr
             .HasColumnName("currency_id")
             .IsRequired();
 
-        builder.HasOne<Company>()
+        // Relationships
+        builder.HasOne(x => x.Company)
             .WithMany()
             .HasForeignKey(x => x.CompanyId)
-            .OnDelete(DeleteBehavior.Cascade)
+            .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_company_currencies_companies");
 
-        builder.HasOne<Currency>()
+        builder.HasOne(x => x.Currency)
             .WithMany()
             .HasForeignKey(x => x.CurrencyId)
-            .OnDelete(DeleteBehavior.Cascade)
+            .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("FK_company_currencies_currencies");
 
+        // Indexes
         builder.HasIndex(x => x.CurrencyId)
             .HasDatabaseName("IX_company_currencies_currency_id");
     }

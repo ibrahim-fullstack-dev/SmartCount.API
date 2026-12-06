@@ -54,7 +54,7 @@ public class BankStatementLineConfiguration : AuditableEntityConfiguration<BankS
             .HasMaxLength(36);
 
         // Relationship
-        builder.HasOne<BankStatement>()
+        builder.HasOne(x => x.BankStatement)
             .WithMany()
             .HasForeignKey(x => x.BankStatementId)
             .OnDelete(DeleteBehavior.Restrict);
