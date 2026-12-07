@@ -1,10 +1,12 @@
 
 using SmartCount.Infrastructure.Persistence;
+using SmartCount.Application;
 
 // Builder: Prepare the application and register services.
 var builder = WebApplication.CreateBuilder(args);
 
 // Register application services.
+builder.Services.AddApplication();
 builder.Services.AddPersistence(builder.Configuration);
 
 builder.Services.AddEndpointsApiExplorer();
