@@ -12,18 +12,10 @@ public abstract class BaseEntityConfiguration<T>
     {
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
-            .HasColumnName("id")
-            .ValueGeneratedOnAdd();
+        builder.Property(x => x.Id).HasColumnName("id").UseIdentityColumn(1,1);
 
-        builder.Property(x => x.IsDeleted)
-            .HasColumnName("is_deleted")
-            .HasDefaultValue(false)
-            .IsRequired();
+        builder.Property(x => x.IsDeleted).HasColumnName("is_deleted").HasDefaultValue(false).IsRequired();
 
-        builder.Property(x => x.RowVersion)
-            .HasColumnName("row_version")
-            .IsRowVersion()
-            .IsRequired();
+        builder.Property(x => x.RowVersion).HasColumnName("row_version").IsRowVersion().IsRequired();
     }
 }
