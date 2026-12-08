@@ -3,6 +3,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SmartCount.Application;
 using SmartCount.Infrastructure;
+using SmartCount.Api.ExceptionHandling;
 using System.Text;
 
 // Builder: Prepare the application and register services.
@@ -11,6 +12,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Register application services.
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 
@@ -70,6 +73,8 @@ builder.Services.AddControllers();
 
 // Build the application.
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

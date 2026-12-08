@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using SmartCount.Domain.Common.Exceptions;
+using SmartCount.Application.Common.Exceptions;
 
 namespace SmartCount.Api.ExceptionHandling;
 
@@ -16,10 +18,23 @@ public class ApiExceptionHandler : IExceptionHandler
     {
         int statusCode = exception switch
         {
-            UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
-            ArgumentException => StatusCodes.Status400BadRequest,
-            KeyNotFoundException => StatusCodes.Status404NotFound,
-            _ => StatusCodes.Status500InternalServerError
+            UnauthorizedAccessException =>
+                StatusCodes.Status401Unauthorized,
+
+            NotFoundException =>
+                StatusCodes.Status404NotFound,
+
+            ConflictException =>
+                StatusCodes.Status409Conflict,
+
+            DomainException =>
+                StatusCodes.Status400BadRequest,
+
+            ArgumentException =>
+                StatusCodes.Status400BadRequest,
+
+            _ =>
+                StatusCodes.Status500InternalServerError
         };
 
         if (statusCode == StatusCodes.Status500InternalServerError)
@@ -51,6 +66,7 @@ public class ApiExceptionHandler : IExceptionHandler
             400 => "Bad Request",
             401 => "Unauthorized",
             404 => "Not Found",
+            409 => "Conflict",
             _ => "Internal Server Error"
         };
     }
