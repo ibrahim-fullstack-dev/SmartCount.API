@@ -4,7 +4,7 @@ using SmartCount.Application.Features.Authentication.Models;
 
 namespace SmartCount.Application.Features.Authentication.Services;
 
-public class AuthenticationService
+public class AuthenticationService: IAuthenticationService
 {
     private readonly IIdentityService _identityService;
     private readonly ITokenService _tokenService;
