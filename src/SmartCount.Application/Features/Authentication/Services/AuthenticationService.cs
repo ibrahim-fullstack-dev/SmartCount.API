@@ -136,4 +136,35 @@ public class AuthenticationService : IAuthenticationService
             }
         };
     }
+
+    public async Task LogoutAsync(LogoutRequest request,CancellationToken cancellationToken = default)
+    {
+        await _unitOfWork.ExecuteInTransactionAsync(async ct =>
+            {
+                if (string.IsNullOrWhiteSpace(request.RefreshToken))
+                {
+                    throw new UnauthorizedAccessException( "Invalid refresh token.");
+                }
+
+                // 1. Hash the received token
+                string tokenHash = _tokenService.HashRefreshToken(request.RefreshToken);
+
+                // 2. Find the refresh token
+                RefreshToken? refreshToken = await _refreshTokenRepository.GetByTokenHashAsync(tokenHash,ct);
+
+                if (refreshToken is null)
+                {
+                    throw new UnauthorizedAccessException("Invalid refresh token.");
+                }
+
+                // 3. Revoke the token if it is still active
+                if (refreshToken.IsActive(DateTime.UtcNow))
+                {
+                    refreshToken.Revoke(DateTime.UtcNow);
+                }
+
+                return true;
+            },
+            cancellationToken);
+    }
 }

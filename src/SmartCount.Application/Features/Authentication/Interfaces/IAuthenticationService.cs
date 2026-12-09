@@ -9,4 +9,6 @@ public interface IAuthenticationService
     Task<AuthenticationResponse> LoginAsync(LoginRequest request,CancellationToken cancellationToken = default);
 
     Task<AuthenticationResponse> RefreshAsync(RefreshTokenRequest request,CancellationToken cancellationToken = default);
+
+    Task LogoutAsync(LogoutRequest request,CancellationToken cancellationToken = default);
 }

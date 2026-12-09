@@ -38,4 +38,11 @@ public class AuthenticationController : ControllerBase
 
         return Ok(response);
     }
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(LogoutRequest request,CancellationToken cancellationToken)
+    {
+        await _authenticationService.LogoutAsync(request,cancellationToken);
+
+        return NoContent();
+    }
 }
