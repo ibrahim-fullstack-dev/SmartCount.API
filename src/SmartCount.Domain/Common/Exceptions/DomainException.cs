@@ -1,8 +1,8 @@
 namespace SmartCount.Domain.Common.Exceptions;
 
-public abstract class DomainException : Exception
+public class DomainException : Exception
 {
-    protected DomainException(string message) : base(message)
+    public DomainException(string message) : base(message)
     {
     }
 }
