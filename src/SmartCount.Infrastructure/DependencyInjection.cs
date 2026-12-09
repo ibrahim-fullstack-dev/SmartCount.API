@@ -1,9 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SmartCount.Application.Common.Interfaces;
 using SmartCount.Application.Features.Authentication.Interfaces;
 using SmartCount.Infrastructure.Identity;
 using SmartCount.Infrastructure.Persistence;
+using SmartCount.Infrastructure.Persistence.Repositories;
 using SmartCount.Infrastructure.Security;
 
 namespace SmartCount.Infrastructure;
@@ -25,7 +27,13 @@ public static class DependencyInjection
 
         // Authentication Services
         services.AddScoped<IIdentityService, IdentityService>();
+
         services.AddScoped<ITokenService, TokenService>();
+
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+
 
         return services;
     }

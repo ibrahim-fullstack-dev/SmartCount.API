@@ -2,6 +2,7 @@
 using SmartCount.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SmartCount.Domain.Entities.Authentication;
+using SmartCount.Infrastructure.Persistence.Configurations.Common;
 
 namespace SmartCount.Infrastructure.Persistence.Configurations.Authentication;
 

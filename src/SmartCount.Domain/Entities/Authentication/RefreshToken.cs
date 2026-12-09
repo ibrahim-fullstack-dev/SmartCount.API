@@ -4,8 +4,9 @@ using SmartCount.Domain.Common.Exceptions;
 
 namespace SmartCount.Domain.Entities.Authentication;
 
-public class RefreshToken : BaseEntity
+public class RefreshToken
 {
+    public int Id { get; private set; }
     public int UserId { get; private set; }
 
     public string TokenHash { get; private set; } = null!;

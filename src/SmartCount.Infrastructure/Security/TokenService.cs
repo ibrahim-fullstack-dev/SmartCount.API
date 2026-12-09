@@ -68,4 +68,13 @@ public class TokenService : ITokenService
 
         return new GeneratedToken(tokenValue, expiration);
     }
+
+    public string HashRefreshToken(string refreshToken)
+    {
+        var tokenBytes = Encoding.UTF8.GetBytes(refreshToken);
+
+        var hashBytes = SHA256.HashData(tokenBytes);
+
+        return Convert.ToHexString(hashBytes);
+    }
 }

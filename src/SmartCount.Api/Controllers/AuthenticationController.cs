@@ -30,4 +30,12 @@ public class AuthenticationController : ControllerBase
 
         return Ok(response);
     }
+
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request,CancellationToken cancellationToken)
+    {
+        AuthenticationResponse response = await _authenticationService.RefreshAsync(request,cancellationToken);
+
+        return Ok(response);
+    }
 }

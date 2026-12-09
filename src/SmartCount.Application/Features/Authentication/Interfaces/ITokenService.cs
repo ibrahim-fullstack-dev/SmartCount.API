@@ -7,4 +7,6 @@ public interface ITokenService
     GeneratedToken GenerateAccessToken(AuthenticatedUser user);
 
     GeneratedToken GenerateRefreshToken();
+
+    string HashRefreshToken(string refreshToken);
 }

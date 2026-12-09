@@ -21,46 +21,38 @@ public class IdentityService : IIdentityService
 
     public async Task<AuthenticatedUser> RegisterAsync(string name,string code,string domain,string email,string password,CancellationToken cancellationToken = default)
     {
-        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+        // 1. Create Tenant
+        Tenant tenant = Tenant.Create(code, name, domain);
 
-        try
+        _context.Tenants.Add(tenant);
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        // 2. Create User
+        ApplicationUser user = new ApplicationUser
         {
-            // 1. Create Tenant
-            Tenant tenant = Tenant.Create(code, name, domain);
+            UserName = email,
+            Email = email,
+            TenantId = tenant.Id,
+            IsActive = true,
+            IsSystem = false
+        };
 
-            _context.Tenants.Add(tenant);
+        IdentityResult result = await _userManager.CreateAsync(user, password);
 
-            await _context.SaveChangesAsync(cancellationToken);
-
-            // 2. Create User
-            ApplicationUser user = new ApplicationUser
-            {
-                UserName = email,
-                Email = email,
-                TenantId = tenant.Id,
-                IsActive = true,
-                IsSystem = false,
-            };
-
-            IdentityResult result = await _userManager.CreateAsync(user, password);
-
-            if (!result.Succeeded)
-            {
-                string errors = string.Join(", ",result.Errors.Select(error => error.Description));
-
-                throw new InvalidOperationException(errors);
-            }
-
-            // 3. Commit Transaction
-            await transaction.CommitAsync(cancellationToken);
-
-            return new AuthenticatedUser(user.Id,user.Email!,user.TenantId);
-        }
-        catch
+        if (!result.Succeeded)
         {
-            await transaction.RollbackAsync(CancellationToken.None);
-            throw;
+            string errors = string.Join(
+                ", ",
+                result.Errors.Select(error => error.Description));
+
+            throw new InvalidOperationException(errors);
         }
+
+        return new AuthenticatedUser(
+            user.Id,
+            user.Email!,
+            user.TenantId);
     }
 
     public async Task<AuthenticatedUser?> LoginAsync(string email,string password,CancellationToken cancellationToken = default)
@@ -82,6 +74,26 @@ public class IdentityService : IIdentityService
 
             if (tenant is null || !tenant.IsActive || tenant.IsSuspended)
                 return null;
+        }
+
+        return new AuthenticatedUser(user.Id,user.Email!,user.TenantId);
+    }
+
+    public async Task<AuthenticatedUser?> GetUserByIdAsync(int userId,CancellationToken cancellationToken = default)
+    {
+        ApplicationUser? user = await _userManager.Users.FirstOrDefaultAsync(user => user.Id == userId,cancellationToken);
+
+        if (user is null || !user.IsActive)
+            return null;
+
+        if (user.TenantId.HasValue)
+        {
+            Tenant? tenant = await _context.Tenants.FirstOrDefaultAsync(tenant => tenant.Id == user.TenantId.Value,cancellationToken);
+
+            if (tenant is null || !tenant.IsActive || tenant.IsSuspended)
+            {
+                return null;
+            }
         }
 
         return new AuthenticatedUser(user.Id,user.Email!,user.TenantId);
