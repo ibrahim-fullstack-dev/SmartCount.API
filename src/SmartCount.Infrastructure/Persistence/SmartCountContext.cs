@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Assets;
+using SmartCount.Domain.Entities.Authentication;
 using SmartCount.Domain.Entities.Banking;
 using SmartCount.Domain.Entities.Bills;
 using SmartCount.Domain.Entities.Budgeting;
@@ -35,6 +36,7 @@ public class SmartCountContext
     public DbSet<Plan> Plans => Set<Plan>();
     public DbSet<PlanFeature> PlanFeatures => Set<PlanFeature>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     // Accounting
     public DbSet<AccountType> AccountTypes => Set<AccountType>();
