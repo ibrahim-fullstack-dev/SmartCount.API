@@ -6,6 +6,8 @@ using SmartCount.Api.Services;
 using SmartCount.Application;
 using SmartCount.Application.Common.Interfaces;
 using SmartCount.Infrastructure;
+using SmartCount.Infrastructure.Persistence;
+using SmartCount.Infrastructure.Persistence.Seeders;
 using System.Text;
 
 // Builder: Prepare the application and register services.

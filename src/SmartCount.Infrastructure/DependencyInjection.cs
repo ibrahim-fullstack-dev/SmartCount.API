@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SmartCount.Application.Common.Interfaces;
@@ -6,6 +7,7 @@ using SmartCount.Application.Features.Authentication.Interfaces;
 using SmartCount.Infrastructure.Identity;
 using SmartCount.Infrastructure.Persistence;
 using SmartCount.Infrastructure.Persistence.Repositories;
+using SmartCount.Infrastructure.Persistence.Seeders;
 using SmartCount.Infrastructure.Security;
 
 namespace SmartCount.Infrastructure;
@@ -34,7 +36,10 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+        services.AddScoped<SystemSeeder>();
+
 
         return services;
     }
+
 }
