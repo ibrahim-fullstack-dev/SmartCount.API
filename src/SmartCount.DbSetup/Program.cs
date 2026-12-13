@@ -4,7 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using SmartCount.Infrastructure;
 using SmartCount.Infrastructure.Persistence.Seeders;
 
-var configuration = new ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory).AddJsonFile("appsettings.json", optional: true).AddEnvironmentVariables().Build();
+var configuration = new ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory).AddJsonFile("appsettings.json", optional: true).AddUserSecrets<Program>(optional: true).AddEnvironmentVariables().Build();
+
 
 // 1. Read Admin Settings.
 var email = configuration["PlatformAdmin:Email"];

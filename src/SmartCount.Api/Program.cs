@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using SmartCount.Api.Authorization;
 using SmartCount.Api.ExceptionHandling;
 using SmartCount.Api.Services;
 using SmartCount.Application;
 using SmartCount.Application.Common.Interfaces;
 using SmartCount.Infrastructure;
-using SmartCount.Infrastructure.Persistence;
-using SmartCount.Infrastructure.Persistence.Seeders;
 using System.Text;
 
 // Builder: Prepare the application and register services.
@@ -42,6 +42,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
     });
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddScoped<IAuthorizationHandler,PermissionAuthorizationHandler>();
+
+builder.Services.AddSingleton<IAuthorizationPolicyProvider,PermissionPolicyProvider>();
 
 builder.Services.AddHttpContextAccessor();
 

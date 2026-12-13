@@ -41,7 +41,7 @@ public class SystemSeeder
     {
         var existingCodes = await _context.Permissions
             .Select(x => x.Code)
-            .ToHashSetAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
         var newPermissions = Permissions.All
             .Where(code => !existingCodes.Contains(code))
@@ -61,14 +61,14 @@ public class SystemSeeder
     private async Task<ApplicationRole> SeedRolesAsync()
     {
         var role = await _roleManager.FindByNameAsync(
-            RoleCodes.PlatformAdmin);
+            Roles.PlatformAdmin);
 
         if (role is not null)
             return role;
 
         role = new ApplicationRole
         {
-            Name = RoleCodes.PlatformAdmin,
+            Name = Roles.PlatformAdmin,
             TenantId = null,
             IsSystem = true,
             IsActive = true
@@ -106,7 +106,7 @@ public class SystemSeeder
         var existingPermissionIds = await _context.RolePermissions
             .Where(x => x.RoleId == role.Id)
             .Select(x => x.PermissionId)
-            .ToHashSetAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
         var newRolePermissions = permissions
             .Where(x => !existingPermissionIds.Contains(x.Id))
@@ -127,7 +127,7 @@ public class SystemSeeder
     {
         // Check whether a Platform Admin already exists.
         var admins = await _userManager.GetUsersInRoleAsync(
-            RoleCodes.PlatformAdmin);
+            Roles.PlatformAdmin);
 
         if (admins.Count > 0)
         {
@@ -170,7 +170,7 @@ public class SystemSeeder
 
         var roleResult = await _userManager.AddToRoleAsync(
             user,
-            RoleCodes.PlatformAdmin);
+            Roles.PlatformAdmin);
 
         if (!roleResult.Succeeded)
         {

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SmartCount.Application.Common.Interfaces;
 using SmartCount.Application.Features.Authentication.Interfaces;
+using SmartCount.Infrastructure.Authorization;
 using SmartCount.Infrastructure.Identity;
 using SmartCount.Infrastructure.Persistence;
 using SmartCount.Infrastructure.Persistence.Repositories;
@@ -36,10 +37,22 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+        services.AddScoped<IPermissionService, PermissionService>();
+
         services.AddScoped<SystemSeeder>();
 
 
         return services;
     }
+
+    public static async Task MigrateDatabaseAsync(this IServiceProvider serviceProvider)
+    {
+        using var scope = serviceProvider.CreateScope();
+
+        var dbContext = scope.ServiceProvider.GetRequiredService<SmartCountContext>();
+
+        await dbContext.Database.MigrateAsync();
+    }
+
 
 }

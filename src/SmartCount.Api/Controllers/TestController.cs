@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SmartCount.Api.Authorization;
 using SmartCount.Application.Common.Interfaces;
+using SmartCount.Domain.Constants;
 
 namespace SmartCount.Api.Controllers;
 
@@ -15,8 +17,9 @@ public class TestController : ControllerBase
         _currentUser = currentUser;
     }
 
-    [Authorize]
     [HttpGet("me")]
+    [Authorize]
+
     public IActionResult Me()
     {
         return Ok(new
@@ -26,4 +29,19 @@ public class TestController : ControllerBase
             IsAuthenticated = _currentUser.IsAuthenticated
         });
     }
+
+    [HttpGet("GetAll")]
+    [HasPermission(Permissions.Platform.Tenants.View)]
+    public IActionResult GetAll()
+    {
+        return Ok();
+    }
+
+    [HttpPost("Create")]
+    [HasPermission(Permissions.Platform.Tenants.Create)]
+    public IActionResult Create()
+    {
+        return Ok();
+    }
+
 }

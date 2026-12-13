@@ -56,7 +56,7 @@ public static class Permissions
         }
     }
 
-    public static IReadOnlyList<string>[] All =
+    public static string[] All =
     [
         // Platform - Tenants
         Platform.Tenants.View,
