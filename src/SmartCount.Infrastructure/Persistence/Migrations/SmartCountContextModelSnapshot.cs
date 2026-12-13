@@ -3431,11 +3431,22 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("description");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(true)
                         .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
 
                     b.Property<bool>("IsSystem")
                         .ValueGeneratedOnAdd()
@@ -3460,11 +3471,16 @@ namespace SmartCount.Infrastructure.Persistence.Migrations
                     b.HasIndex("NormalizedName")
                         .IsUnique()
                         .HasDatabaseName("RoleNameIndex")
-                        .HasFilter("[NormalizedName] IS NOT NULL");
+                        .HasFilter("[tenant_id] IS NULL AND [is_deleted] = 0");
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("TenantId", "NormalizedName")
+                        .IsUnique()
+                        .HasFilter("[tenant_id] IS NOT NULL AND [is_deleted] = 0");
 
-                    b.ToTable("AspNetRoles", (string)null);
+                    b.ToTable("AspNetRoles", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Roles_DeletedMustBeInactive", "[is_deleted] = 0 OR [is_active] = 0");
+                        });
                 });
 
             modelBuilder.Entity("SmartCount.Infrastructure.Identity.ApplicationUser", b =>

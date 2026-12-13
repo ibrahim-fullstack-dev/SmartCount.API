@@ -21,6 +21,9 @@ public class ApiExceptionHandler : IExceptionHandler
             UnauthorizedAccessException =>
                 StatusCodes.Status401Unauthorized,
 
+            ForbiddenException =>
+                StatusCodes.Status403Forbidden,
+
             NotFoundException =>
                 StatusCodes.Status404NotFound,
 
@@ -65,6 +68,7 @@ public class ApiExceptionHandler : IExceptionHandler
         {
             400 => "Bad Request",
             401 => "Unauthorized",
+            403 => "Forbidden",
             404 => "Not Found",
             409 => "Conflict",
             _ => "Internal Server Error"

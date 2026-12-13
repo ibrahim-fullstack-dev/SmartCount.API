@@ -56,6 +56,19 @@ public static class Permissions
         }
     }
 
+    public static class Identity
+    {
+        public static class Roles
+        {
+            public const string View = "IDENTITY.ROLES.VIEW";
+            public const string Create = "IDENTITY.ROLES.CREATE";
+            public const string Update = "IDENTITY.ROLES.UPDATE";
+            public const string Delete = "IDENTITY.ROLES.DELETE";
+            public const string AssignPermissions = "IDENTITY.ROLES.ASSIGN_PERMISSIONS";
+            public const string RemovePermissions = "IDENTITY.ROLES.REMOVE_PERMISSIONS";
+        }
+    }
+
     public static string[] All =
     [
         // Platform - Tenants
@@ -97,6 +110,15 @@ public static class Permissions
         Platform.Currencies.Update,
         Platform.Currencies.Activate,
         Platform.Currencies.Deactivate,
-        Platform.Currencies.Delete
+        Platform.Currencies.Delete,
+
+        // Identity - Roles
+        Identity.Roles.View,
+        Identity.Roles.Create,
+        Identity.Roles.Update,
+        Identity.Roles.AssignPermissions,
+        Identity.Roles.RemovePermissions,
+        Identity.Roles.Delete,
+
     ];
 }
