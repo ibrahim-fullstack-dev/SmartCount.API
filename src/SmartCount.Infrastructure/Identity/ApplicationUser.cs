@@ -8,5 +8,5 @@ public class ApplicationUser : IdentityUser<int>
 
     public bool IsActive { get; set; } = true;
 
-    public bool IsSystem { get; set; }
+    public bool IsSystem { get; set; } = false;
 }

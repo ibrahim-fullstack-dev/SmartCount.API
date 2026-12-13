@@ -6,8 +6,8 @@ public class ApplicationRole : IdentityRole<int>
 {
     public int? TenantId { get; set; }
 
-    public bool IsSystem { get; set; }
+    public bool IsSystem { get; set; } = false;
 
-    public bool IsActive { get; set; }
+    public bool IsActive { get; set; } = true;
 
 }
