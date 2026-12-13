@@ -126,7 +126,7 @@ public static class Guard
                 $"{parameterName} must be between {minValue} and {maxValue}.");
     }
 
-    public static string ValidateCode(string? value,int maxLength,string parameterName)
+    public static string ValidateCode(string? value,int maxLength,string parameterName, bool allowDot = false)
     {
         AgainstNullOrWhiteSpace(value, parameterName);
 
@@ -134,9 +134,12 @@ public static class Guard
 
         AgainstMaxLength(value, maxLength, parameterName);
 
-        if (!value.All(c => char.IsAsciiLetterOrDigit(c) || c == '_'))
-            throw new ArgumentException(
-                $"{parameterName} can only contain English letters, numbers, and underscores.");
+        bool isValid = allowDot? value.Split('.').All(segment => segment.Length > 0 && segment.All(c => char.IsAsciiLetterOrDigit(c) || c == '_')): value.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
+
+        if (!isValid)
+        {
+            throw new ArgumentException($"{parameterName} contains invalid characters.", parameterName);
+        }
 
         return value;
     }

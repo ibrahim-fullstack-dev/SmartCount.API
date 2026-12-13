@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Assets;
+using SmartCount.Domain.Entities.Authentication;
+using SmartCount.Domain.Entities.Authorization;
 using SmartCount.Domain.Entities.Banking;
 using SmartCount.Domain.Entities.Bills;
 using SmartCount.Domain.Entities.Budgeting;
@@ -23,6 +25,12 @@ public class SmartCountContext
     public SmartCountContext(DbContextOptions<SmartCountContext> options): base(options)
     {
     }
+    // Authentication
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    // Autherization
+    public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
 
     // Tenancy
     public DbSet<Tenant> Tenants => Set<Tenant>();
