@@ -1,15 +1,14 @@
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using SmartCount.Api.Authorization;
 using SmartCount.Api.ExceptionHandling;
 using SmartCount.Api.Services;
 using SmartCount.Application;
 using SmartCount.Application.Common.Interfaces;
 using SmartCount.Infrastructure;
-using SmartCount.Infrastructure.Identity;
 using System.Security.Claims;
 using System.Text;
 
@@ -19,9 +18,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Register application services.
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+// JWT Settings.
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 
 var secretKey = jwtSettings["SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey is missing.");
@@ -49,8 +50,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         {
             OnTokenValidated = async context =>
             {
-                var userIdClaim = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)
-                                  ?? context.Principal?.FindFirst("sub");
+                var userIdClaim =
+                    context.Principal?.FindFirst(ClaimTypes.NameIdentifier)
+                    ?? context.Principal?.FindFirst("sub");
 
                 if (userIdClaim == null ||
                     !int.TryParse(userIdClaim.Value, out var userId))
@@ -59,9 +61,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
                     return;
                 }
 
-                var userValidationService = context.HttpContext.RequestServices.GetRequiredService<IUserValidationService>();
+                var userValidationService =
+                    context.HttpContext.RequestServices
+                        .GetRequiredService<IUserValidationService>();
 
-                var isActive = await userValidationService.IsUserActiveAsync(userId,context.HttpContext.RequestAborted);
+                var isActive = await userValidationService.IsUserActiveAsync(
+                    userId,
+                    context.HttpContext.RequestAborted);
 
                 if (!isActive)
                 {
@@ -71,46 +77,48 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         };
     });
 
+// Authorization.
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<IAuthorizationHandler,PermissionAuthorizationHandler>();
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider,PermissionPolicyProvider>();
 
+// Current User.
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
+// Swagger.
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
 {
+    // Define OpenAPI document.
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "SmartCount API",
+        Version = "v1",
+        Description = "SmartCount Accounting SaaS API"
+    });
+
+    // JWT Bearer Authentication.
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Name = "Authorization",
         Type = SecuritySchemeType.Http,
-        Scheme = "Bearer",
+        Scheme = "bearer",
         BearerFormat = "JWT",
-        In = ParameterLocation.Header,
         Description = "Enter your JWT Access Token."
     });
 
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
         {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            Array.Empty<string>()
-        }
-    });
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
 });
 
+// Controllers.
 builder.Services.AddControllers();
 
 // Build the application.
@@ -122,7 +130,13 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint(
+            "/swagger/v1/swagger.json",
+            "SmartCount API V1");
+    });
 }
 
 app.UseHttpsRedirection();

@@ -1,0 +1,39 @@
+<Project>
+
+	<PropertyGroup>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+		<CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+	</PropertyGroup>
+
+	<ItemGroup>
+
+		<!-- ASP.NET Core -->
+		<PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+		<PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+
+		<!-- Entity Framework Core -->
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16" />
+
+		<!-- Microsoft Extensions -->
+		<PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" />
+		<PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.16" />
+		<PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
+		<PackageVersion Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.16" />
+
+		<!-- Application -->
+		<PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+
+		<!-- Authentication -->
+		<PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+
+		<!-- API Documentation -->
+		<PackageVersion Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+
+		<!-- Security -->
+		<PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+
+	</ItemGroup>
+
+</Project>
