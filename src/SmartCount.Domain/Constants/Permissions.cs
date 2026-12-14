@@ -67,6 +67,17 @@ public static class Permissions
             public const string AssignPermissions = "IDENTITY.ROLES.ASSIGN_PERMISSIONS";
             public const string RemovePermissions = "IDENTITY.ROLES.REMOVE_PERMISSIONS";
         }
+
+        public static class Users
+        {
+            public const string View = "IDENTITY.USERS.VIEW";
+            public const string Create = "IDENTITY.USERS.CREATE";
+            public const string Update = "IDENTITY.USERS.UPDATE";
+            public const string Activate = "IDENTITY.USERS.ACTIVATE";
+            public const string Deactivate = "IDENTITY.USERS.DEACTIVATE";
+            public const string Delete = "IDENTITY.USERS.DELETE";
+            public const string ManageRoles = "IDENTITY.USERS.MANAGE_ROLES";
+        }
     }
 
     public static string[] All =
@@ -119,6 +130,16 @@ public static class Permissions
         Identity.Roles.AssignPermissions,
         Identity.Roles.RemovePermissions,
         Identity.Roles.Delete,
+
+       // Identity - Users
+
+        Identity.Users.View,
+        Identity.Users.Create,
+        Identity.Users.Update,
+        Identity.Users.Activate,
+        Identity.Users.Deactivate,
+        Identity.Users.Delete,
+        Identity.Users.ManageRoles
 
     ];
 }
