@@ -59,7 +59,7 @@ public class IdentityService : IIdentityService
     {
         ApplicationUser? user = await _userManager.FindByEmailAsync(email);
 
-        if (user is null || !user.IsActive)
+        if (user is null || !user.IsActive || user.IsDeleted)
             return null;
 
         bool isPasswordValid = await _userManager.CheckPasswordAsync(user, password);
