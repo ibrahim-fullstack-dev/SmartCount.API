@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SmartCount.Application.Common.Interfaces;
 using SmartCount.Application.Features.Authentication.Interfaces;
 using SmartCount.Application.Features.Roles.Interfaces;
+using SmartCount.Application.Features.Users.Interfaces;
 using SmartCount.Infrastructure.Authorization;
 using SmartCount.Infrastructure.Identity;
 using SmartCount.Infrastructure.Persistence;
@@ -41,6 +42,11 @@ public static class DependencyInjection
         services.AddScoped<IPermissionService, PermissionService>();
 
         services.AddScoped<IRoleService, RoleService>();
+
+        services.AddScoped<IUserService, UserService>();
+
+        services.AddScoped<IUserValidationService, UserValidationService>();
+
 
         services.AddScoped<SystemSeeder>();
 
