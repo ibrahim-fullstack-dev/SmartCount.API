@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SmartCount.Api.Authorization;
@@ -8,6 +9,8 @@ using SmartCount.Api.Services;
 using SmartCount.Application;
 using SmartCount.Application.Common.Interfaces;
 using SmartCount.Infrastructure;
+using SmartCount.Infrastructure.Identity;
+using System.Security.Claims;
 using System.Text;
 
 // Builder: Prepare the application and register services.
@@ -35,9 +38,36 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 
             ValidateLifetime = true,
 
-            ValidateIssuerSigningKey = true,IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(secretKey)),
 
             ClockSkew = TimeSpan.Zero
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var userIdClaim = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)
+                                  ?? context.Principal?.FindFirst("sub");
+
+                if (userIdClaim == null ||
+                    !int.TryParse(userIdClaim.Value, out var userId))
+                {
+                    context.Fail("Invalid user token.");
+                    return;
+                }
+
+                var userValidationService = context.HttpContext.RequestServices.GetRequiredService<IUserValidationService>();
+
+                var isActive = await userValidationService.IsUserActiveAsync(userId,context.HttpContext.RequestAborted);
+
+                if (!isActive)
+                {
+                    context.Fail("User account is inactive or deleted.");
+                }
+            }
         };
     });
 
