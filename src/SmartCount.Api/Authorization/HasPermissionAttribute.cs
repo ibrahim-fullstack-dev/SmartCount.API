@@ -4,8 +4,11 @@ namespace SmartCount.Api.Authorization;
 
 public class HasPermissionAttribute : AuthorizeAttribute
 {
+    // Policy
+    // Roles
+    // AuthenticationSchemes 
     public HasPermissionAttribute(string permissionCode)
     {
-        Policy = $"{PermissionPolicyProvider.PolicyPrefix}{permissionCode}";
+        Policy = $"{AuthorizationConstants.PermissionPolicyPrefix}{permissionCode}";
     }
 }

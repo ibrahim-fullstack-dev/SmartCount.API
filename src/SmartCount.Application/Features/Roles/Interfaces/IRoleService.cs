@@ -6,10 +6,10 @@ namespace SmartCount.Application.Features.Roles.Interfaces;
 public interface IRoleService
 {
     // Create Role
-    Task<RoleDto> CreateRoleAsync(CreateRoleDto request,CancellationToken cancellationToken = default);
+    Task CreateRoleAsync(CreateRoleDto request,CancellationToken cancellationToken = default);
 
     // Update Role
-    Task<RoleDto> UpdateRoleAsync(int roleId,UpdateRoleDto request,CancellationToken cancellationToken = default);
+    Task UpdateRoleAsync(int roleId,UpdateRoleDto request,CancellationToken cancellationToken = default);
 
     // Get Roles
     Task<IReadOnlyCollection<RoleDto>> GetRolesAsync(CancellationToken cancellationToken = default);

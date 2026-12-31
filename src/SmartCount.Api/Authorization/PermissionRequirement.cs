@@ -2,7 +2,7 @@
 
 namespace SmartCount.Api.Authorization;
 
-public class PermissionRequirement : IAuthorizationRequirement
+public sealed class PermissionRequirement : IAuthorizationRequirement
 {
     public string PermissionCode { get; }
 

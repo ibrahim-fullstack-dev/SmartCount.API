@@ -27,7 +27,7 @@ public class UserService : IUserService
         _context = context;
     }
 
-    public async Task<UserDto> CreateUserAsync(
+    public async Task CreateUserAsync(
         CreateUserDto request,
         CancellationToken cancellationToken = default)
     {
@@ -52,18 +52,9 @@ public class UserService : IUserService
         if (!result.Succeeded)
             ThrowIdentityErrors(result);
 
-        return new UserDto
-        {
-            Id = user.Id,
-            UserName = user.UserName!,
-            Email = user.Email!,
-            PhoneNumber = user.PhoneNumber,
-            IsActive = user.IsActive,
-            Roles = []
-        };
     }
 
-    public async Task<UserDto> UpdateUserAsync(
+    public async Task UpdateUserAsync(
         int userId,
         UpdateUserDto request,
         CancellationToken cancellationToken = default)
@@ -152,15 +143,6 @@ public class UserService : IUserService
 
         var roles = await _userManager.GetRolesAsync(user);
 
-        return new UserDto
-        {
-            Id = user.Id,
-            UserName = user.UserName!,
-            Email = user.Email!,
-            PhoneNumber = user.PhoneNumber,
-            IsActive = user.IsActive,
-            Roles = roles.ToArray()
-        };
     }
 
     public async Task<IReadOnlyCollection<UserDto>> GetUsersAsync(

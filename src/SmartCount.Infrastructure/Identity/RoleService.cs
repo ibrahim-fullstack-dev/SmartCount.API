@@ -25,7 +25,7 @@ public class RoleService : IRoleService
     }
 
 
-    public async Task<RoleDto> CreateRoleAsync(CreateRoleDto request,CancellationToken cancellationToken = default)
+    public async Task CreateRoleAsync(CreateRoleDto request,CancellationToken cancellationToken = default)
     {
         if (!_currentUser.IsAuthenticated || !_currentUser.TenantId.HasValue)
             throw new UnauthorizedAccessException("Authenticated tenant is required.");
@@ -49,18 +49,9 @@ public class RoleService : IRoleService
             throw new ConflictException(errors);
         }
 
-        return new RoleDto
-        {
-            Id = role.Id,
-            Name = role.Name!,
-            Description = role.Description,
-            IsSystem = role.IsSystem,
-            IsActive = role.IsActive,
-            Permissions = Array.Empty<string>()
-        };
     }
 
-    public async Task<RoleDto> UpdateRoleAsync(int roleId,UpdateRoleDto request,CancellationToken cancellationToken = default)
+    public async Task UpdateRoleAsync(int roleId,UpdateRoleDto request,CancellationToken cancellationToken = default)
     {
         if (!_currentUser.IsAuthenticated || !_currentUser.TenantId.HasValue)
             throw new UnauthorizedAccessException("Authenticated tenant is required.");
@@ -84,15 +75,6 @@ public class RoleService : IRoleService
             throw new ConflictException(errors);
         }
 
-        return new RoleDto
-        {
-            Id = role.Id,
-            Name = role.Name!,
-            Description = role.Description,
-            IsSystem = role.IsSystem,
-            IsActive = role.IsActive,
-            Permissions = await _context.RolePermissions.Where(x => x.RoleId == role.Id).Join(_context.Permissions, rp => rp.PermissionId, p => p.Id,(rp, p) => p.Code).ToListAsync(cancellationToken)
-        };
     }
 
     public async Task<IReadOnlyCollection<RoleDto>> GetRolesAsync(CancellationToken cancellationToken = default)

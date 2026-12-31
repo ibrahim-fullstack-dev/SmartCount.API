@@ -1,6 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using SmartCount.Api.Authorization;
 using SmartCount.Application.Features.Roles.DTOs;
 using SmartCount.Application.Features.Roles.Interfaces;
@@ -22,21 +20,21 @@ public class RolesController : ControllerBase
     // POST: api/Roles
     [HttpPost]
     [HasPermission(Permissions.Identity.Roles.Create)]
-    public async Task<ActionResult<RoleDto>> CreateRole([FromBody] CreateRoleDto request,CancellationToken cancellationToken)
+    public async Task<IActionResult> CreateRole(CreateRoleDto request,CancellationToken cancellationToken)
     {
-        var role = await _roleService.CreateRoleAsync(request,cancellationToken);
+        await _roleService.CreateRoleAsync(request,cancellationToken);
 
-        return CreatedAtAction(nameof(GetRoleById),new { roleId = role.Id },role);
+        return Created(); // CreatedAtAction
     }
 
     // PUT: api/Roles/{roleId}
     [HttpPut("{roleId:int}")]
     [HasPermission(Permissions.Identity.Roles.Update)]
-    public async Task<ActionResult<RoleDto>> UpdateRole(int roleId,[FromBody] UpdateRoleDto request,CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateRole([FromRoute] int roleId,[FromBody] UpdateRoleDto request,CancellationToken cancellationToken)
     {
-        var role = await _roleService.UpdateRoleAsync(roleId,request,cancellationToken);
+         await _roleService.UpdateRoleAsync(roleId,request,cancellationToken);
 
-        return Ok(role);
+        return NoContent();
     }
 
     // GET: api/Roles
@@ -72,7 +70,7 @@ public class RolesController : ControllerBase
     // POST: api/Roles/{roleId}/permissions
     [HttpPost("{roleId:int}/permissions")]
     [HasPermission(Permissions.Identity.Roles.AssignPermissions)]
-    public async Task<IActionResult> AssignPermissions(int roleId,[FromBody] AssignPermissionsDto request,CancellationToken cancellationToken)
+    public async Task<IActionResult> AssignPermissions([FromRoute] int roleId,[FromBody] AssignPermissionsDto request,CancellationToken cancellationToken)
     {
         await _roleService.AssignPermissionsAsync(roleId,request,cancellationToken);
 
@@ -82,7 +80,7 @@ public class RolesController : ControllerBase
     // DELETE: api/Roles/{roleId}/permissions
     [HttpDelete("{roleId:int}/permissions")]
     [HasPermission(Permissions.Identity.Roles.RemovePermissions)]
-    public async Task<IActionResult> RemovePermissions(int roleId,[FromBody] RemovePermissionsDto request,CancellationToken cancellationToken)
+    public async Task<IActionResult> RemovePermissions([FromRoute] int roleId,[FromBody] RemovePermissionsDto request,CancellationToken cancellationToken)
     {
         await _roleService.RemovePermissionsAsync(roleId,request,cancellationToken);
 

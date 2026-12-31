@@ -4,9 +4,9 @@ namespace SmartCount.Application.Features.Users.Interfaces;
 
 public interface IUserService
 {
-    Task<UserDto> CreateUserAsync(CreateUserDto request,CancellationToken cancellationToken = default);
+    Task CreateUserAsync(CreateUserDto request,CancellationToken cancellationToken = default);
 
-    Task<UserDto> UpdateUserAsync(int userId,UpdateUserDto request,CancellationToken cancellationToken = default);
+    Task UpdateUserAsync(int userId,UpdateUserDto request,CancellationToken cancellationToken = default);
 
     Task<IReadOnlyCollection<UserDto>> GetUsersAsync(CancellationToken cancellationToken = default);
 

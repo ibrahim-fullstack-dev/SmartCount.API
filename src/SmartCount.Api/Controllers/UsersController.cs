@@ -10,7 +10,6 @@ namespace SmartCount.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
 public class UsersController : ControllerBase
 {
     private readonly IUserService _userService;
@@ -23,21 +22,21 @@ public class UsersController : ControllerBase
     // POST: api/Users
     [HttpPost]
     [HasPermission(Permissions.Identity.Users.Create)]
-    public async Task<IActionResult> CreateUser([FromBody] CreateUserDto request,CancellationToken cancellationToken)
+    public async Task<IActionResult> CreateUser(CreateUserDto request,CancellationToken cancellationToken)
     {
-        var user = await _userService.CreateUserAsync(request,cancellationToken);
+         await _userService.CreateUserAsync(request,cancellationToken);
 
-        return CreatedAtAction(nameof(GetUserById),new { userId = user.Id },user);
+        return Created(); // CreatedAtAction
     }
 
     // PUT: api/Users/{userId}
     [HttpPut("{userId:int}")]
     [HasPermission(Permissions.Identity.Users.Update)]
-    public async Task<IActionResult> UpdateUser(int userId,[FromBody] UpdateUserDto request,CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateUser( [FromRoute] int userId, [FromBody] UpdateUserDto request,CancellationToken cancellationToken)
     {
-        var user = await _userService.UpdateUserAsync(userId,request,cancellationToken);
+         await _userService.UpdateUserAsync(userId,request,cancellationToken);
 
-        return Ok(user);
+        return NoContent();
     }
 
     // GET: api/Users
@@ -93,7 +92,7 @@ public class UsersController : ControllerBase
     // POST: api/Users/{userId}/roles
     [HttpPost("{userId:int}/roles")]
     [HasPermission(Permissions.Identity.Users.ManageRoles)]
-    public async Task<IActionResult> AssignRoles(int userId,[FromBody] AssignRolesDto request,CancellationToken cancellationToken)
+    public async Task<IActionResult> AssignRoles([FromRoute] int userId, [FromBody] AssignRolesDto request,CancellationToken cancellationToken)
     {
         await _userService.AssignRolesAsync(userId,request,cancellationToken);
 
@@ -103,7 +102,7 @@ public class UsersController : ControllerBase
     // DELETE: api/Users/{userId}/roles
     [HttpDelete("{userId:int}/roles")]
     [HasPermission(Permissions.Identity.Users.ManageRoles)]
-    public async Task<IActionResult> RemoveRoles(int userId,[FromBody] RemoveRolesDto request,CancellationToken cancellationToken)
+    public async Task<IActionResult> RemoveRoles([FromRoute] int userId,[FromBody] RemoveRolesDto request,CancellationToken cancellationToken)
     {
         await _userService.RemoveRolesAsync(userId,request,cancellationToken);
 

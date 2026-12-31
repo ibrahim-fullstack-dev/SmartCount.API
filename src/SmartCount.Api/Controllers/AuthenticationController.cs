@@ -18,21 +18,21 @@ public class AuthenticationController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request,CancellationToken cancellationToken)
     {
-        var response = await _authenticationService.RegisterAsync(request,cancellationToken);
+        AuthenticationResponse response = await _authenticationService.RegisterAsync(request,cancellationToken);
 
-        return Ok(response);
+        return CreatedAtAction(nameof(UsersController.GetUserById), "Users", new { userId = response.User.Id }, response);
     }
 
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request,CancellationToken cancellationToken)
     {
-        var response = await _authenticationService.LoginAsync(request,cancellationToken);
+        AuthenticationResponse response = await _authenticationService.LoginAsync(request,cancellationToken);
 
         return Ok(response);
     }
 
     [HttpPost("refresh")]
-    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request,CancellationToken cancellationToken)
+    public async Task<IActionResult> Refresh(RefreshTokenRequest request,CancellationToken cancellationToken)
     {
         AuthenticationResponse response = await _authenticationService.RefreshAsync(request,cancellationToken);
 

@@ -3,22 +3,20 @@ using Microsoft.Extensions.Options;
 
 namespace SmartCount.Api.Authorization;
 
-public class PermissionPolicyProvider : DefaultAuthorizationPolicyProvider
+public sealed class PermissionPolicyProvider : DefaultAuthorizationPolicyProvider
 {
-    public const string PolicyPrefix = "Permission:";
-
     public PermissionPolicyProvider(IOptions<AuthorizationOptions> options): base(options)
     {
     }
 
     public override Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
     {
-        if (!policyName.StartsWith(PolicyPrefix,StringComparison.OrdinalIgnoreCase))
+        if (!policyName.StartsWith(AuthorizationConstants.PermissionPolicyPrefix, StringComparison.OrdinalIgnoreCase))
         {
             return base.GetPolicyAsync(policyName);
         }
 
-        var permissionCode = policyName[PolicyPrefix.Length..];
+        var permissionCode = policyName[AuthorizationConstants.PermissionPolicyPrefix.Length..];
 
         var policy = new AuthorizationPolicyBuilder().AddRequirements(new PermissionRequirement(permissionCode)).Build();
 

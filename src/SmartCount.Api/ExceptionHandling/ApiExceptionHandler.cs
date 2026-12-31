@@ -18,26 +18,19 @@ public class ApiExceptionHandler : IExceptionHandler
     {
         int statusCode = exception switch
         {
-            UnauthorizedAccessException =>
-                StatusCodes.Status401Unauthorized,
+            UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
 
-            ForbiddenException =>
-                StatusCodes.Status403Forbidden,
+            ForbiddenException => StatusCodes.Status403Forbidden,
 
-            NotFoundException =>
-                StatusCodes.Status404NotFound,
+            NotFoundException => StatusCodes.Status404NotFound,
 
-            ConflictException =>
-                StatusCodes.Status409Conflict,
+            ConflictException => StatusCodes.Status409Conflict,
 
-            DomainException =>
-                StatusCodes.Status400BadRequest,
+            DomainException => StatusCodes.Status400BadRequest,
 
-            ArgumentException =>
-                StatusCodes.Status400BadRequest,
+            ArgumentException => StatusCodes.Status400BadRequest,
 
-            _ =>
-                StatusCodes.Status500InternalServerError
+            _ => StatusCodes.Status500InternalServerError
         };
 
         if (statusCode == StatusCodes.Status500InternalServerError)
@@ -48,7 +41,7 @@ public class ApiExceptionHandler : IExceptionHandler
         var problemDetails = new ProblemDetails
         {
             Status = statusCode,
-            Title = GetTitle(statusCode),
+            Title = GetTitle(statusCode), // prevent the Internal Server Error for security.
             Detail = statusCode == StatusCodes.Status500InternalServerError ? "An unexpected error occurred.": exception.Message,
             Instance = httpContext.Request.Path
         };
