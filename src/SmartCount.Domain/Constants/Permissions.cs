@@ -80,6 +80,20 @@ public static class Permissions
         }
     }
 
+    public static class Organization
+    {
+        public static class Companies
+        {
+            public const string View = "ORGANIZATION.COMPANIES.VIEW";
+            public const string Create = "ORGANIZATION.COMPANIES.CREATE";
+            public const string Update = "ORGANIZATION.COMPANIES.UPDATE";
+            public const string ChangeDefaultCurrency = "ORGANIZATION.COMPANIES.CHANGE_DEFAULT_CURRENCY";
+            public const string Activate = "ORGANIZATION.COMPANIES.ACTIVATE";
+            public const string Deactivate = "ORGANIZATION.COMPANIES.DEACTIVATE";
+            public const string Delete = "ORGANIZATION.COMPANIES.DELETE";
+        }
+    }
+
     public static string[] All =
     [
         // Platform - Tenants
@@ -139,7 +153,16 @@ public static class Permissions
         Identity.Users.Activate,
         Identity.Users.Deactivate,
         Identity.Users.Delete,
-        Identity.Users.ManageRoles
+        Identity.Users.ManageRoles,
+
+        // Organization - Companies
+        Organization.Companies.View,
+        Organization.Companies.Create,
+        Organization.Companies.Update,
+        Organization.Companies.ChangeDefaultCurrency,
+        Organization.Companies.Activate,
+        Organization.Companies.Deactivate,
+        Organization.Companies.Delete,
 
     ];
 }

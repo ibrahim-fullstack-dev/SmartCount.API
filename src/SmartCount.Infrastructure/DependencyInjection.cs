@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SmartCount.Application.Common.Interfaces;
 using SmartCount.Application.Features.Authentication.Interfaces;
+using SmartCount.Application.Features.Companies.Interfaces;
 using SmartCount.Application.Features.Roles.Interfaces;
 using SmartCount.Application.Features.Users.Interfaces;
 using SmartCount.Infrastructure.Authorization;
@@ -47,6 +48,11 @@ public static class DependencyInjection
 
         services.AddScoped<IUserValidationService, UserValidationService>();
 
+        services.AddScoped<ICompanyRepository, CompanyRepository>();
+
+
+
+        services.AddScoped(typeof(IRepository<>), typeof(GenericRepository<>));
 
         services.AddScoped<SystemSeeder>();
 

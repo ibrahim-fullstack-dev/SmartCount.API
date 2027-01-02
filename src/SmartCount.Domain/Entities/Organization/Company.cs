@@ -32,9 +32,9 @@ public class Company : AuditableEntity
 
         Name = Guard.ValidateRequiredText(name, 80,nameof(Name));
 
-        Address = Guard.ValidateRequiredText(address, 250,nameof(Address));
-        RegistrationNumber = Guard.ValidateRequiredText(registrationNumber, 36, nameof(RegistrationNumber));
-        TaxNumber = Guard.ValidateRequiredText(taxNumber, 36, nameof(TaxNumber));
+        Address = Guard.ValidateOptionalText(address, 250,nameof(Address));
+        RegistrationNumber = Guard.ValidateOptionalText(registrationNumber, 36, nameof(RegistrationNumber));
+        TaxNumber = Guard.ValidateOptionalText(taxNumber, 36, nameof(TaxNumber));
 
         IsActive = true;
     }

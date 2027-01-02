@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using SmartCount.Application.Common.Interfaces;
 using SmartCount.Domain.Entities.Accounting;
 using SmartCount.Domain.Entities.Assets;
 using SmartCount.Domain.Entities.Authentication;
@@ -19,11 +20,12 @@ using SmartCount.Infrastructure.Identity;
 
 namespace SmartCount.Infrastructure.Persistence;
 
-public class SmartCountContext
-    : IdentityDbContext<ApplicationUser, ApplicationRole, int>
+public class SmartCountContext : IdentityDbContext<ApplicationUser, ApplicationRole, int>
 {
-    public SmartCountContext(DbContextOptions<SmartCountContext> options): base(options)
+    private readonly ICurrentUser? _currentUser;
+    public SmartCountContext(DbContextOptions<SmartCountContext> options, ICurrentUser? currentUser = null): base(options)
     {
+        _currentUser = currentUser ;
     }
     // Authentication
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -91,5 +93,8 @@ public class SmartCountContext
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SmartCountContext).Assembly);
+
+        // Global Filters
+        modelBuilder.Entity<Company>().HasQueryFilter(company => company.TenantId == _currentUser.TenantId && !company.IsDeleted);
     }
 }
